@@ -4,6 +4,12 @@
 class AIService {
   constructor() {
     this.providers = {
+      ollama: {
+        url: 'http://localhost:11434/api/generate',
+        headers: (apiKey) => ({
+          'Content-Type': 'application/json'
+        })
+      },      
       openai: {
         url: 'https://api.openai.com/v1/chat/completions',
         headers: (apiKey) => ({
@@ -37,7 +43,17 @@ class AIService {
 
       let requestBody;
       
-      if (provider === 'openai') {
+      if (provider === 'ollama') {
+        requestBody = {
+          model: options.model || 'llama2',
+          prompt: prompt,
+          stream: false,
+          options: {
+            temperature: options.temperature || 0.7,
+            num_predict: options.maxTokens || 500
+          }
+        };
+      } else if (provider === 'openai') {
         requestBody = {
           model: options.model || 'gpt-3.5-turbo',
           messages: [{ role: 'user', content: prompt }],
@@ -78,7 +94,9 @@ class AIService {
       
       // Extract response text based on provider
       let responseText;
-      if (provider === 'openai') {
+      if (provider === 'ollama') {
+        responseText = data.response || '';
+      } else if (provider === 'openai') {
         responseText = data.choices[0]?.message?.content || '';
       } else if (provider === 'anthropic') {
         responseText = data.content[0]?.text || '';

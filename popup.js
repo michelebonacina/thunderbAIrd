@@ -105,6 +105,14 @@ class ComposePopup {
 
     // Add provider-specific models
     const models = {
+      // In the models object, add:
+      ollama: [
+        { value: 'llama2', text: 'Llama 2' },
+        { value: 'codellama', text: 'Code Llama' },
+        { value: 'mistral', text: 'Mistral' },
+        { value: 'vicuna', text: 'Vicuna' },
+        { value: 'neural-chat', text: 'Neural Chat' }
+      ],
       openai: [
         { value: 'gpt-3.5-turbo', text: 'GPT-3.5 Turbo' },
         { value: 'gpt-4', text: 'GPT-4' },

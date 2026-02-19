@@ -12,6 +12,7 @@
     "compose",
     "messagesRead",
     "messagesModify",
+    "http://localhost:11434/*",
     "https://api.openai.com/*",
     "https://api.anthropic.com/*",
     "https://generativelanguage.googleapis.com/*"

@@ -21,6 +21,7 @@
                 <div class="form-group">
                     <label for="provider-select">AI Provider</label>
                     <select id="provider-select" class="form-control">
+                        <option value="ollama">Ollama (Local)</option>
                         <option value="openai">OpenAI</option>
                         <option value="anthropic">Anthropic</option>
                         <option value="google">Google AI</option>
@@ -31,6 +32,13 @@
                 <div class="form-group">
                     <label for="model-select">Model</label>
                     <select id="model-select" class="form-control">
+                        <!-- Ollama models -->
+                        <option value="llama2" data-provider="ollama">Llama 2</option>
+                        <option value="codellama" data-provider="ollama">Code Llama</option>
+                        <option value="mistral" data-provider="ollama">Mistral</option>
+                        <option value="vicuna" data-provider="ollama">Vicuna</option>
+                        <option value="neural-chat" data-provider="ollama">Neural Chat</option>
+
                         <!-- OpenAI models -->
                         <option value="gpt-3.5-turbo" data-provider="openai">GPT-3.5 Turbo</option>
                         <option value="gpt-4" data-provider="openai">GPT-4</option>
@@ -212,6 +220,12 @@
                 <button class="modal-close" id="close-api-modal">&times;</button>
             </div>
             <div class="modal-body">
+                <div class="provider-info">
+                <h4>Ollama (Local)</h4>
+                <p>Ollama runs locally on your machine. Make sure Ollama is installed and running at <code>http://localhost:11434</code>. No API key required.</p>
+                <p>Visit <a href="https://ollama.ai/" target="_blank">ollama.ai</a> for installation instructions.</p>
+                </div>
+
                 <div class="provider-info">
                     <h4>OpenAI</h4>
                     <p>Visit <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com/api-keys</a> to create and manage your API keys.</p>
