@@ -25,7 +25,7 @@ class MessageAnalysisPopup {
 
   async loadSettings() {
     return new Promise((resolve) => {
-      chrome.runtime.sendMessage({ action: 'getSettings' }, (response) => {
+      browser.runtime.sendMessage({ action: 'getSettings' }, (response) => {
         this.settings = response.settings || {};
         resolve();
       });
@@ -34,17 +34,9 @@ class MessageAnalysisPopup {
 
   async getCurrentMessage() {
     try {
-      const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
-      if (tabs.length > 0) {
-        const response = await chrome.tabs.sendMessage(tabs[0].id, {
-          action: 'getMessageInfo',
-        });
-
-        if (response && !response.error) {
-          this.currentMessage = response.message;
-          this.displayMessageInfo();
-        }
-      }
+      const message = await messenger.messageDisplay.getDisplayedMessage();
+      this.currentMessage = message;
+      this.displayMessageInfo();
     } catch (error) {
       console.error('Failed to get current message:', error);
     }
@@ -52,17 +44,20 @@ class MessageAnalysisPopup {
 
   displayMessageInfo() {
     if (!this.currentMessage) return;
-
     const fromElement = document.getElementById('message-from');
     const subjectElement = document.getElementById('message-subject');
     const lengthElement = document.getElementById('message-length');
-
-    if (fromElement) fromElement.textContent = this.currentMessage.from || 'Unknown';
-    if (subjectElement) subjectElement.textContent = this.currentMessage.subject || 'No subject';
-    if (lengthElement) {
-      const length = this.currentMessage.body ? this.currentMessage.body.length : 0;
-      lengthElement.textContent = `${length} characters`;
+ 
+    const fromMessage = (this.currentMessage.author || 'Unknown').split('<')[0].trim();
+    let subjectMessage = (this.currentMessage.subject || 'No subject');
+    if (subjectMessage.length > 30) {
+      subjectMessage = subjectMessage.substring(0, 30).trim() + '...';
     }
+    const lengthMessage = this.currentMessage.size || '-';
+
+    if (fromElement) fromElement.textContent = fromMessage;
+    if (subjectElement) subjectElement.textContent = subjectMessage;
+    if (lengthElement) lengthElement.textContent = `${lengthMessage} characters`;
   }
 
   setupEventListeners() {
@@ -111,7 +106,7 @@ class MessageAnalysisPopup {
     }
 
     try {
-      const response = await chrome.runtime.sendMessage({
+      const response = await browser.runtime.sendMessage({
         action: 'testConnection',
         settings: this.settings,
       });
@@ -138,7 +133,7 @@ class MessageAnalysisPopup {
     this.showStatus('Analyzing sentiment...', 'loading');
 
     try {
-      const response = await chrome.runtime.sendMessage({
+      const response = await browser.runtime.sendMessage({
         action: 'analyzeEmail',
         email: this.currentMessage,
       });
@@ -163,7 +158,7 @@ class MessageAnalysisPopup {
     this.showStatus('Summarizing message...', 'loading');
 
     try {
-      const response = await chrome.runtime.sendMessage({
+      const response = await browser.runtime.sendMessage({
         action: 'generateResponse',
         email: this.currentMessage,
         intent: 'Create a concise summary of this email highlighting the main points and any action items',
@@ -189,7 +184,7 @@ class MessageAnalysisPopup {
     this.showStatus('Extracting tasks...', 'loading');
 
     try {
-      const response = await chrome.runtime.sendMessage({
+      const response = await browser.runtime.sendMessage({
         action: 'generateResponse',
         email: this.currentMessage,
         intent: 'Extract all action items, tasks, deadlines, and commitments from this email. Format as a clear task list.',
@@ -215,7 +210,7 @@ class MessageAnalysisPopup {
     this.showStatus('Generating reply...', 'loading');
 
     try {
-      const response = await chrome.runtime.sendMessage({
+      const response = await browser.runtime.sendMessage({
         action: 'generateResponse',
         email: this.currentMessage,
         intent: 'Generate a professional and appropriate reply to this email',
@@ -348,7 +343,7 @@ class MessageAnalysisPopup {
   }
 
   openOptions() {
-    chrome.runtime.openOptionsPage();
+    browser.runtime.openOptionsPage();
   }
 
   showStatus(message, type = 'info') {

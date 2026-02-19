@@ -35,7 +35,7 @@ class OptionsManager {
 
   async loadSettings() {
     return new Promise((resolve) => {
-      chrome.runtime.sendMessage({ action: 'getSettings' }, (response) => {
+      browser.runtime.sendMessage({ action: 'getSettings' }, (response) => {
         this.settings = { ...this.defaultSettings, ...(response.settings || {}) };
         resolve();
       });
@@ -330,7 +330,7 @@ class OptionsManager {
     testResult.textContent = 'Testing API connection...';
 
     try {
-      const response = await chrome.runtime.sendMessage({
+      const response = await browser.runtime.sendMessage({
         action: 'testConnection',
         settings: this.settings,
       });
@@ -359,7 +359,7 @@ class OptionsManager {
     }
 
     try {
-      const response = await chrome.runtime.sendMessage({
+      const response = await browser.runtime.sendMessage({
         action: 'updateSettings',
         settings: this.settings,
       });

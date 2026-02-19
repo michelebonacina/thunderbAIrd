@@ -23,7 +23,7 @@ class ComposePopup {
 
   async loadSettings() {
     return new Promise((resolve) => {
-      chrome.runtime.sendMessage({ action: 'getSettings' }, (response) => {
+      browser.runtime.sendMessage({ action: 'getSettings' }, (response) => {
         this.settings = response.settings || {};
         resolve();
       });
@@ -195,14 +195,14 @@ class ComposePopup {
 
     try {
       // Get current compose tab (Manifest V2 style)
-      const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+      const tabs = await browser.tabs.query({ active: true, currentWindow: true });
       if (tabs.length === 0) {
         this.showStatus('No compose window found', 'error');
         return;
       }
 
       // Send message to content script
-      const response = await chrome.tabs.sendMessage(tabs[0].id, {
+      const response = await browser.tabs.sendMessage(tabs[0].id, {
         action: 'analyzeDraft',
       });
 
@@ -220,13 +220,13 @@ class ComposePopup {
     this.showStatus('Completing email...', 'loading');
 
     try {
-      const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+      const tabs = await browser.tabs.query({ active: true, currentWindow: true });
       if (tabs.length === 0) {
         this.showStatus('No compose window found', 'error');
         return;
       }
 
-      const response = await chrome.tabs.sendMessage(tabs[0].id, {
+      const response = await browser.tabs.sendMessage(tabs[0].id, {
         action: 'completeEmail',
       });
 
@@ -244,13 +244,13 @@ class ComposePopup {
     this.showStatus('Improving writing...', 'loading');
 
     try {
-      const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+      const tabs = await browser.tabs.query({ active: true, currentWindow: true });
       if (tabs.length === 0) {
         this.showStatus('No compose window found', 'error');
         return;
       }
 
-      const response = await chrome.tabs.sendMessage(tabs[0].id, {
+      const response = await browser.tabs.sendMessage(tabs[0].id, {
         action: 'improveWriting',
       });
 
@@ -268,13 +268,13 @@ class ComposePopup {
     this.showStatus('Adjusting tone...', 'loading');
 
     try {
-      const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+      const tabs = await browser.tabs.query({ active: true, currentWindow: true });
       if (tabs.length === 0) {
         this.showStatus('No compose window found', 'error');
         return;
       }
 
-      const response = await chrome.tabs.sendMessage(tabs[0].id, {
+      const response = await browser.tabs.sendMessage(tabs[0].id, {
         action: 'adjustTone',
       });
 
@@ -290,7 +290,7 @@ class ComposePopup {
 
   async saveSettings() {
     try {
-      const response = await chrome.runtime.sendMessage({
+      const response = await browser.runtime.sendMessage({
         action: 'updateSettings',
         settings: this.settings,
       });
@@ -322,7 +322,7 @@ class ComposePopup {
 
     // Test API connection
     try {
-      const response = await chrome.runtime.sendMessage({
+      const response = await browser.runtime.sendMessage({
         action: 'testConnection',
         settings: this.settings,
       });
@@ -341,7 +341,7 @@ class ComposePopup {
   }
 
   openOptions() {
-    chrome.runtime.openOptionsPage();
+    browser.runtime.openOptionsPage();
   }
 
   showStatus(message, type = 'info') {

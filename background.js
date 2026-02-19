@@ -114,10 +114,10 @@ class AIService {
 const aiService = new AIService();
 
 // Extension installation and setup
-chrome.runtime.onInstalled.addListener(async (details) => {
+browser.runtime.onInstalled.addListener(async (details) => {
   if (details.reason === 'install') {
     // Set default settings
-    await chrome.storage.sync.set({
+    await browser.storage.sync.set({
       aiProvider: 'openai',
       apiKey: '',
       model: 'gpt-3.5-turbo',
@@ -130,7 +130,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
 });
 
 // Handle messages from content scripts and popup (Manifest V2 style)
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
   (async () => {
     try {
       switch (message.action) {
@@ -305,13 +305,13 @@ async function handleGetSettings(sendResponse) {
 }
 
 async function handleUpdateSettings(newSettings, sendResponse) {
-  await chrome.storage.sync.set(newSettings);
+  await browser.storage.sync.set(newSettings);
   sendResponse({ success: true });
 }
 
 // Utility function to get settings
 async function getSettings() {
-  const result = await chrome.storage.sync.get(['aiProvider', 'apiKey', 'model', 'maxTokens', 'temperature', 'autoAnalyze', 'smartCompose']);
+  const result = await browser.storage.sync.get(['aiProvider', 'apiKey', 'model', 'maxTokens', 'temperature', 'autoAnalyze', 'smartCompose']);
 
   return {
     aiProvider: result.aiProvider || 'openai',

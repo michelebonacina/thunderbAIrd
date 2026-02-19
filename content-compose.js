@@ -190,7 +190,7 @@ class ComposeAIAssistant {
       }
 
       // Use Manifest V2 messaging
-      const response = await chrome.runtime.sendMessage({
+      const response = await browser.runtime.sendMessage({
         action: 'analyzeEmail',
         email: {
           from: 'me',
@@ -222,7 +222,7 @@ class ComposeAIAssistant {
         return;
       }
 
-      const response = await chrome.runtime.sendMessage({
+      const response = await browser.runtime.sendMessage({
         action: 'completeEmail',
         partialContent: content,
         context: 'Professional email composition',
@@ -250,7 +250,7 @@ class ComposeAIAssistant {
         return;
       }
 
-      const response = await chrome.runtime.sendMessage({
+      const response = await browser.runtime.sendMessage({
         action: 'generateResponse',
         email: {
           from: 'me',
@@ -283,7 +283,7 @@ class ComposeAIAssistant {
         return;
       }
 
-      const response = await chrome.runtime.sendMessage({
+      const response = await browser.runtime.sendMessage({
         action: 'generateResponse',
         email: {
           from: 'me',
@@ -412,7 +412,7 @@ class ComposeAIAssistant {
 
   async getSettings() {
     return new Promise((resolve) => {
-      chrome.runtime.sendMessage({ action: 'getSettings' }, (response) => {
+      browser.runtime.sendMessage({ action: 'getSettings' }, (response) => {
         resolve(response.settings || {});
       });
     });

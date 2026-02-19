@@ -142,7 +142,7 @@ class MessageAIAssistant {
       }
 
       // Use Manifest V2 messaging
-      const response = await chrome.runtime.sendMessage({
+      const response = await browser.runtime.sendMessage({
         action: 'analyzeEmail',
         email: this.currentMessage,
       });
@@ -167,7 +167,7 @@ class MessageAIAssistant {
         return;
       }
 
-      const response = await chrome.runtime.sendMessage({
+      const response = await browser.runtime.sendMessage({
         action: 'generateResponse',
         email: this.currentMessage,
         intent: 'Create a concise summary of this email highlighting the main points and any action items',
@@ -193,7 +193,7 @@ class MessageAIAssistant {
         return;
       }
 
-      const response = await chrome.runtime.sendMessage({
+      const response = await browser.runtime.sendMessage({
         action: 'generateResponse',
         email: this.currentMessage,
         intent: 'Generate a professional and appropriate reply to this email',
@@ -219,7 +219,7 @@ class MessageAIAssistant {
         return;
       }
 
-      const response = await chrome.runtime.sendMessage({
+      const response = await browser.runtime.sendMessage({
         action: 'generateResponse',
         email: this.currentMessage,
         intent: 'Extract all action items, tasks, deadlines, and commitments from this email. Format as a clear task list.',
