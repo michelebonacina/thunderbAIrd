@@ -25,7 +25,7 @@ class OptionsManager {
     try {
       await this.loadSettings();
       this.setupEventListeners();
-      this.updateUI();
+      await this.updateUI();
       this.isInitialized = true;
     } catch (error) {
       console.error('Failed to initialize options (V2):', error);
@@ -96,14 +96,14 @@ class OptionsManager {
     });
   }
 
-  updateUI() {
+  async updateUI() {
     // Update provider and model
     const providerSelect = document.getElementById('provider-select');
     const modelSelect = document.getElementById('model-select');
 
     if (providerSelect) {
       providerSelect.value = this.settings.aiProvider;
-      this.updateModelOptions(this.settings.aiProvider);
+      await this.updateModelOptions(this.settings.aiProvider);
     }
 
     if (modelSelect) {
@@ -156,7 +156,28 @@ class OptionsManager {
     });
   }
 
-  updateModelOptions(provider) {
+  async fetchOllamaModels() {
+    try {
+      const response = await fetch('http://localhost:11434/api/tags');
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
+      
+      const data = await response.json();
+      return data.models.map(model => ({
+        value: model.name,
+        text: `${model.name} (${model.size || 'unknown size'})`
+      }));
+    } catch (error) {
+      console.warn('Failed to fetch Ollama models:', error);
+      // Fallback to hardcoded models if API call fails
+      return [
+        { value: 'error', text: 'Error loading models' },
+      ];
+    }
+  }
+
+  async updateModelOptions(provider) {
     const modelSelect = document.getElementById('model-select');
     if (!modelSelect) return;
 
@@ -165,14 +186,6 @@ class OptionsManager {
 
     // Add provider-specific models
     const models = {
-      // In the models object, add:
-      ollama: [
-        { value: 'llama2', text: 'Llama 2' },
-        { value: 'codellama', text: 'Code Llama' },
-        { value: 'mistral', text: 'Mistral' },
-        { value: 'vicuna', text: 'Vicuna' },
-        { value: 'neural-chat', text: 'Neural Chat' },
-      ],
       openai: [
         { value: 'gpt-3.5-turbo', text: 'GPT-3.5 Turbo' },
         { value: 'gpt-4', text: 'GPT-4' },
@@ -188,7 +201,35 @@ class OptionsManager {
       ],
     };
 
-    const providerModels = models[provider] || models.openai;
+    let providerModels;
+    
+    if (provider === 'ollama') {
+      // Show loading state while fetching
+      const loadingOption = document.createElement('option');
+      loadingOption.value = '';
+      loadingOption.textContent = 'Loading models...';
+      loadingOption.disabled = true;
+      modelSelect.appendChild(loadingOption);
+      
+      try {
+        // Fetch models from Ollama API
+        providerModels = await this.fetchOllamaModels();
+        
+        // Clear loading option
+        modelSelect.innerHTML = '';
+      } catch (error) {
+        console.warn('Failed to fetch Ollama models:', error);
+        // Use fallback models
+        providerModels = [
+          { value: 'error', text: 'Error loading models' },
+        ];
+        // Clear loading option
+        modelSelect.innerHTML = '';
+      }
+    } else {
+      providerModels = models[provider] || models.openai;
+    }
+
     providerModels.forEach((model) => {
       const option = document.createElement('option');
       option.value = model.value;
@@ -207,9 +248,9 @@ class OptionsManager {
     }
   }
 
-  updateProvider(provider) {
+  async updateProvider(provider) {
     this.settings.aiProvider = provider;
-    this.updateModelOptions(provider);
+    await this.updateModelOptions(provider);
   }
 
   updateModel(model) {
