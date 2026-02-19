@@ -11,9 +11,7 @@
     "tabs",
     "compose",
     "messagesRead",
-    "messagesModify"
-  ],
-  "host_permissions": [
+    "messagesModify",
     "https://api.openai.com/*",
     "https://api.anthropic.com/*",
     "https://generativelanguage.googleapis.com/*"
@@ -24,18 +22,12 @@
   },
   "content_scripts": [
     {
-      "matches": [
-        "chrome://messenger/content/messengercompose.xul",
-        "chrome://messenger/content/messengercompose.xhtml"
-      ],
+      "matches": ["<all_urls>"],
       "js": ["content-compose.js"],
       "css": ["content-compose.css"]
     },
     {
-      "matches": [
-        "chrome://messenger/content/messageWindow.xul",
-        "chrome://messenger/content/messageWindow.xhtml"
-      ],
+      "matches": ["<all_urls>"],
       "js": ["content-message.js"],
       "css": ["content-message.css"]
     }
