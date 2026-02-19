@@ -1,10 +1,10 @@
 {
   "manifest_version": 2,
-  "name": "Thunderbird AI Assistant",
+  "name": "thunderbAIrd - Thunderbird AI Assistant",
   "version": "1.0.0",
   "description": "AI-powered email analysis and composition assistant for Thunderbird",
-  "author": "Your Name",
-  "homepage_url": "https://github.com/yourusername/thunderbird-ai-assistant",
+  "author": "Michele Bonacina",
+  "homepage_url": "https://gitlab.com/michele.bonacina/thunderbaird",
   "permissions": [
     "storage",
     "activeTab",
