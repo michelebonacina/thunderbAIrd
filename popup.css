@@ -93,8 +93,13 @@ body {
 }
 
 .popup-analysis .action-buttons {
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 6px;
+}
+
+.popup-analysis .action-btn {
+  padding: 8px 4px;
+  font-size: 11px;
 }
 
 .action-btn {
@@ -119,6 +124,10 @@ body {
   border-color: #667eea;
   transform: translateY(-1px);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.popup-analysis .action-btn .icon {
+  font-size: 16px;
 }
 
 .action-btn .icon {
