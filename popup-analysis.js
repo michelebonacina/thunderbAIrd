@@ -37,9 +37,9 @@ class MessageAnalysisPopup {
       const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
       if (tabs.length > 0) {
         const response = await chrome.tabs.sendMessage(tabs[0].id, {
-          action: 'getMessageInfo'
+          action: 'getMessageInfo',
         });
-        
+
         if (response && !response.error) {
           this.currentMessage = response.message;
           this.displayMessageInfo();
@@ -113,7 +113,7 @@ class MessageAnalysisPopup {
     try {
       const response = await chrome.runtime.sendMessage({
         action: 'testConnection',
-        settings: this.settings
+        settings: this.settings,
       });
 
       if (response.error) {
@@ -140,7 +140,7 @@ class MessageAnalysisPopup {
     try {
       const response = await chrome.runtime.sendMessage({
         action: 'analyzeEmail',
-        email: this.currentMessage
+        email: this.currentMessage,
       });
 
       if (response.error) {
@@ -166,7 +166,7 @@ class MessageAnalysisPopup {
       const response = await chrome.runtime.sendMessage({
         action: 'generateResponse',
         email: this.currentMessage,
-        intent: 'Create a concise summary of this email highlighting the main points and any action items'
+        intent: 'Create a concise summary of this email highlighting the main points and any action items',
       });
 
       if (response.error) {
@@ -192,7 +192,7 @@ class MessageAnalysisPopup {
       const response = await chrome.runtime.sendMessage({
         action: 'generateResponse',
         email: this.currentMessage,
-        intent: 'Extract all action items, tasks, deadlines, and commitments from this email. Format as a clear task list.'
+        intent: 'Extract all action items, tasks, deadlines, and commitments from this email. Format as a clear task list.',
       });
 
       if (response.error) {
@@ -218,7 +218,7 @@ class MessageAnalysisPopup {
       const response = await chrome.runtime.sendMessage({
         action: 'generateResponse',
         email: this.currentMessage,
-        intent: 'Generate a professional and appropriate reply to this email'
+        intent: 'Generate a professional and appropriate reply to this email',
       });
 
       if (response.error) {
@@ -235,10 +235,10 @@ class MessageAnalysisPopup {
   displayAnalysis(analysis) {
     try {
       const analysisData = typeof analysis === 'string' ? JSON.parse(analysis) : analysis;
-      
+
       const resultsDiv = document.getElementById('analysis-results');
       const contentDiv = document.getElementById('analysis-content');
-      
+
       contentDiv.innerHTML = `
         <div class="analysis-item">
           <h4>Sentiment Analysis</h4>
@@ -253,11 +253,11 @@ class MessageAnalysisPopup {
         <div class="analysis-item">
           <h4>Action Items</h4>
           <ul>
-            ${(analysisData.actionItems || []).map(item => `<li>${item}</li>`).join('')}
+            ${(analysisData.actionItems || []).map((item) => `<li>${item}</li>`).join('')}
           </ul>
         </div>
       `;
-      
+
       resultsDiv.style.display = 'block';
     } catch (error) {
       console.error('Error displaying analysis:', error);
@@ -268,39 +268,39 @@ class MessageAnalysisPopup {
   displaySummary(summary) {
     const resultsDiv = document.getElementById('analysis-results');
     const contentDiv = document.getElementById('analysis-content');
-    
+
     contentDiv.innerHTML = `
       <div class="analysis-item">
         <h4>Message Summary</h4>
         <div class="summary-text">${summary}</div>
       </div>
     `;
-    
+
     resultsDiv.style.display = 'block';
   }
 
   displayTasks(tasks) {
     const resultsDiv = document.getElementById('analysis-results');
     const contentDiv = document.getElementById('analysis-content');
-    
+
     contentDiv.innerHTML = `
       <div class="analysis-item">
         <h4>Extracted Tasks</h4>
         <div class="tasks-list">${tasks}</div>
       </div>
     `;
-    
+
     resultsDiv.style.display = 'block';
   }
 
   displayReply(reply) {
     const replySection = document.getElementById('reply-section');
     const replyText = document.getElementById('reply-text');
-    
+
     if (replyText) {
       replyText.value = reply;
     }
-    
+
     replySection.style.display = 'block';
   }
 
@@ -325,7 +325,7 @@ class MessageAnalysisPopup {
           await browser.compose.beginNew({
             to: this.currentMessage.from.match(/<(.+)>/)?.[1] || this.currentMessage.from,
             subject: `Re: ${this.currentMessage.subject}`,
-            body: replyText.value
+            body: replyText.value,
           });
         } else {
           // Fallback for older Thunderbird versions
@@ -356,7 +356,7 @@ class MessageAnalysisPopup {
     if (statusDiv) {
       statusDiv.textContent = message;
       statusDiv.className = `status-message ${type}`;
-      
+
       // Clear status after 3 seconds
       setTimeout(() => {
         if (statusDiv.textContent === message) {

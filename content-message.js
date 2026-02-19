@@ -11,7 +11,7 @@ class MessageAIAssistant {
 
   async init() {
     if (this.isInitialized) return;
-    
+
     try {
       await this.waitForMessageWindow();
       this.createAIInterface();
@@ -34,7 +34,7 @@ class MessageAIAssistant {
           resolve();
         }
       }, 100);
-      
+
       // Timeout after 5 seconds
       setTimeout(() => {
         clearInterval(checkInterval);
@@ -111,18 +111,18 @@ class MessageAIAssistant {
     const fromElement = document.querySelector('.header-recipient-from, .email-from, [header="From"]');
     const subjectElement = document.querySelector('.header-subject, .email-subject, [header="Subject"]');
     const bodyElement = document.querySelector('.message-body, .moz-text-html, #messageBody');
-    
+
     this.currentMessage = {
       from: fromElement ? fromElement.textContent.trim() : '',
       subject: subjectElement ? subjectElement.textContent.trim() : '',
-      body: bodyElement ? bodyElement.textContent.trim() : ''
+      body: bodyElement ? bodyElement.textContent.trim() : '',
     };
   }
 
   toggleAIPanel() {
     const content = this.aiPanel.querySelector('.ai-content');
     const toggle = document.getElementById('message-ai-toggle');
-    
+
     if (content.style.display === 'none') {
       content.style.display = 'block';
       toggle.textContent = '−';
@@ -134,7 +134,7 @@ class MessageAIAssistant {
 
   async analyzeMessage() {
     this.showStatus('Analyzing message...', 'loading');
-    
+
     try {
       if (!this.currentMessage.body) {
         this.showStatus('No message content to analyze', 'error');
@@ -144,7 +144,7 @@ class MessageAIAssistant {
       // Use Manifest V2 messaging
       const response = await chrome.runtime.sendMessage({
         action: 'analyzeEmail',
-        email: this.currentMessage
+        email: this.currentMessage,
       });
 
       if (response.error) {
@@ -160,7 +160,7 @@ class MessageAIAssistant {
 
   async summarizeMessage() {
     this.showStatus('Summarizing message...', 'loading');
-    
+
     try {
       if (!this.currentMessage.body) {
         this.showStatus('No message content to summarize', 'error');
@@ -170,7 +170,7 @@ class MessageAIAssistant {
       const response = await chrome.runtime.sendMessage({
         action: 'generateResponse',
         email: this.currentMessage,
-        intent: 'Create a concise summary of this email highlighting the main points and any action items'
+        intent: 'Create a concise summary of this email highlighting the main points and any action items',
       });
 
       if (response.error) {
@@ -186,7 +186,7 @@ class MessageAIAssistant {
 
   async generateReply() {
     this.showStatus('Generating reply...', 'loading');
-    
+
     try {
       if (!this.currentMessage.body) {
         this.showStatus('No message content to reply to', 'error');
@@ -196,7 +196,7 @@ class MessageAIAssistant {
       const response = await chrome.runtime.sendMessage({
         action: 'generateResponse',
         email: this.currentMessage,
-        intent: 'Generate a professional and appropriate reply to this email'
+        intent: 'Generate a professional and appropriate reply to this email',
       });
 
       if (response.error) {
@@ -212,7 +212,7 @@ class MessageAIAssistant {
 
   async extractTasks() {
     this.showStatus('Extracting tasks...', 'loading');
-    
+
     try {
       if (!this.currentMessage.body) {
         this.showStatus('No message content to analyze', 'error');
@@ -222,7 +222,7 @@ class MessageAIAssistant {
       const response = await chrome.runtime.sendMessage({
         action: 'generateResponse',
         email: this.currentMessage,
-        intent: 'Extract all action items, tasks, deadlines, and commitments from this email. Format as a clear task list.'
+        intent: 'Extract all action items, tasks, deadlines, and commitments from this email. Format as a clear task list.',
       });
 
       if (response.error) {
@@ -239,10 +239,10 @@ class MessageAIAssistant {
   displayAnalysis(analysis) {
     try {
       const analysisData = typeof analysis === 'string' ? JSON.parse(analysis) : analysis;
-      
+
       const analysisDiv = document.getElementById('message-analysis');
       const contentDiv = document.getElementById('analysis-content');
-      
+
       contentDiv.innerHTML = `
         <div class="analysis-section">
           <h4>Sentiment Analysis</h4>
@@ -257,11 +257,11 @@ class MessageAIAssistant {
         <div class="analysis-section">
           <h4>Action Items</h4>
           <ul>
-            ${(analysisData.actionItems || []).map(item => `<li>${item}</li>`).join('')}
+            ${(analysisData.actionItems || []).map((item) => `<li>${item}</li>`).join('')}
           </ul>
         </div>
       `;
-      
+
       analysisDiv.style.display = 'block';
     } catch (error) {
       console.error('Error displaying analysis:', error);
@@ -272,21 +272,21 @@ class MessageAIAssistant {
   displaySummary(summary) {
     const analysisDiv = document.getElementById('message-analysis');
     const contentDiv = document.getElementById('analysis-content');
-    
+
     contentDiv.innerHTML = `
       <div class="analysis-section">
         <h4>Message Summary</h4>
         <div class="summary-text">${summary}</div>
       </div>
     `;
-    
+
     analysisDiv.style.display = 'block';
   }
 
   displayReply(reply) {
     const analysisDiv = document.getElementById('message-analysis');
     const contentDiv = document.getElementById('analysis-content');
-    
+
     contentDiv.innerHTML = `
       <div class="analysis-section">
         <h4>Suggested Reply</h4>
@@ -297,18 +297,18 @@ class MessageAIAssistant {
         </div>
       </div>
     `;
-    
+
     // Add event listeners for reply actions
     document.getElementById('use-reply')?.addEventListener('click', () => this.useReply(reply));
     document.getElementById('copy-reply')?.addEventListener('click', () => this.copyToClipboard(reply));
-    
+
     analysisDiv.style.display = 'block';
   }
 
   displayTasks(tasks) {
     const analysisDiv = document.getElementById('message-analysis');
     const contentDiv = document.getElementById('analysis-content');
-    
+
     contentDiv.innerHTML = `
       <div class="analysis-section">
         <h4>Extracted Tasks</h4>
@@ -318,10 +318,10 @@ class MessageAIAssistant {
         </div>
       </div>
     `;
-    
+
     // Add event listener for copy action
     document.getElementById('copy-tasks')?.addEventListener('click', () => this.copyToClipboard(tasks));
-    
+
     analysisDiv.style.display = 'block';
   }
 
@@ -332,7 +332,7 @@ class MessageAIAssistant {
         await browser.compose.beginNew({
           to: this.currentMessage.from.match(/<(.+)>/)?.[1] || this.currentMessage.from,
           subject: `Re: ${this.currentMessage.subject}`,
-          body: reply
+          body: reply,
         });
       } else {
         // Fallback for older Thunderbird versions
@@ -362,7 +362,7 @@ class MessageAIAssistant {
     const statusDiv = document.getElementById('ai-message-status');
     statusDiv.textContent = message;
     statusDiv.className = `ai-status ${type}`;
-    
+
     // Clear status after 3 seconds
     setTimeout(() => {
       if (statusDiv.textContent === message) {

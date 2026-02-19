@@ -65,11 +65,7 @@
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
   },
-  "web_accessible_resources": [
-    "popup.html",
-    "popup-analysis.html",
-    "options.html"
-  ],
+  "web_accessible_resources": ["popup.html", "popup-analysis.html", "options.html"],
   "applications": {
     "gecko": {
       "id": "ai-assistant@thunderbird.example.com",

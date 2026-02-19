@@ -232,8 +232,12 @@
 
 /* Animations */
 @keyframes spin {
-  0% { transform: translateY(-50%) rotate(0deg); }
-  100% { transform: translateY(-50%) rotate(360deg); }
+  0% {
+    transform: translateY(-50%) rotate(0deg);
+  }
+  100% {
+    transform: translateY(-50%) rotate(360deg);
+  }
 }
 
 @keyframes slideIn {
@@ -283,49 +287,49 @@
     border-color: #4a5568;
     color: #e2e8f0;
   }
-  
+
   .ai-header {
     background: linear-gradient(135deg, #4c51bf 0%, #553c9a 100%);
   }
-  
+
   .ai-btn {
     background: #4a5568;
     border-color: #718096;
     color: #e2e8f0;
   }
-  
+
   .ai-btn:hover {
     background: #718096;
     border-color: #667eea;
   }
-  
+
   .ai-suggestions {
     background: #4a5568;
   }
-  
+
   .analysis-item {
     background: #2d3748;
     border-left-color: #667eea;
   }
-  
+
   #suggestion-text {
     background: #4a5568;
     border-color: #718096;
     color: #e2e8f0;
   }
-  
+
   .ai-status.success {
     background: #2d5a3d;
     color: #9ae6b4;
     border-color: #38a169;
   }
-  
+
   .ai-status.error {
     background: #5a2d2d;
     color: #feb2b2;
     border-color: #e53e3e;
   }
-  
+
   .ai-status.loading,
   .ai-status.info {
     background: #2c5282;
@@ -339,11 +343,11 @@
   #ai-assistant-panel {
     width: 200px !important;
   }
-  
+
   .ai-actions {
     grid-template-columns: 1fr;
   }
-  
+
   #ai-suggestion-panel {
     max-width: 300px;
   }

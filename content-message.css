@@ -264,8 +264,12 @@
 
 /* Animations */
 @keyframes spin {
-  0% { transform: translateY(-50%) rotate(0deg); }
-  100% { transform: translateY(-50%) rotate(360deg); }
+  0% {
+    transform: translateY(-50%) rotate(0deg);
+  }
+  100% {
+    transform: translateY(-50%) rotate(360deg);
+  }
 }
 
 @keyframes slideIn {
@@ -313,26 +317,26 @@
     border-color: #4a5568;
     color: #e2e8f0;
   }
-  
+
   .ai-header {
     background: linear-gradient(135deg, #2f855a 0%, #319795 100%);
   }
-  
+
   .ai-btn {
     background: #4a5568;
     border-color: #718096;
     color: #e2e8f0;
   }
-  
+
   .ai-btn:hover {
     background: #718096;
     border-color: #28a745;
   }
-  
+
   .message-analysis {
     background: #4a5568;
   }
-  
+
   .summary-text,
   .reply-text,
   .tasks-list,
@@ -341,23 +345,23 @@
     border-color: #718096;
     color: #e2e8f0;
   }
-  
+
   .analysis-section {
     border-bottom-color: #718096;
   }
-  
+
   .ai-status.success {
     background: #2d5a3d;
     color: #9ae6b4;
     border-color: #38a169;
   }
-  
+
   .ai-status.error {
     background: #5a2d2d;
     color: #feb2b2;
     border-color: #e53e3e;
   }
-  
+
   .ai-status.loading,
   .ai-status.info {
     background: #2c5282;
@@ -371,16 +375,16 @@
   #ai-message-panel {
     width: 240px !important;
   }
-  
+
   .ai-actions {
     grid-template-columns: 1fr;
   }
-  
+
   .reply-actions,
   .task-actions {
     flex-direction: column;
   }
-  
+
   .reply-actions .btn,
   .task-actions .btn {
     width: 100%;

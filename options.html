@@ -1,249 +1,255 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Thunderbird AI Assistant - Options</title>
-    <link rel="stylesheet" href="options.css">
-</head>
-<body>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
     <div class="options-container">
-        <header class="options-header">
-            <h1>Thunderbird AI Assistant</h1>
-            <p class="subtitle">Configure your AI-powered email assistant</p>
-        </header>
+      <header class="options-header">
+        <h1>Thunderbird AI Assistant</h1>
+        <p class="subtitle">Configure your AI-powered email assistant</p>
+      </header>
 
-        <main class="options-main">
-            <!-- API Configuration -->
-            <section class="config-section">
-                <h2>API Configuration</h2>
-                
-                <div class="form-group">
-                    <label for="provider-select">AI Provider</label>
-                    <select id="provider-select" class="form-control">
-                        <option value="ollama">Ollama (Local)</option>
-                        <option value="openai">OpenAI</option>
-                        <option value="anthropic">Anthropic</option>
-                        <option value="google">Google AI</option>
-                    </select>
-                    <small class="form-help">Choose your preferred AI service provider</small>
-                </div>
+      <main class="options-main">
+        <!-- API Configuration -->
+        <section class="config-section">
+          <h2>API Configuration</h2>
 
-                <div class="form-group">
-                    <label for="model-select">Model</label>
-                    <select id="model-select" class="form-control">
-                        <!-- Ollama models -->
-                        <option value="llama2" data-provider="ollama">Llama 2</option>
-                        <option value="codellama" data-provider="ollama">Code Llama</option>
-                        <option value="mistral" data-provider="ollama">Mistral</option>
-                        <option value="vicuna" data-provider="ollama">Vicuna</option>
-                        <option value="neural-chat" data-provider="ollama">Neural Chat</option>
+          <div class="form-group">
+            <label for="provider-select">AI Provider</label>
+            <select id="provider-select" class="form-control">
+              <option value="ollama">Ollama (Local)</option>
+              <option value="openai">OpenAI</option>
+              <option value="anthropic">Anthropic</option>
+              <option value="google">Google AI</option>
+            </select>
+            <small class="form-help">Choose your preferred AI service provider</small>
+          </div>
 
-                        <!-- OpenAI models -->
-                        <option value="gpt-3.5-turbo" data-provider="openai">GPT-3.5 Turbo</option>
-                        <option value="gpt-4" data-provider="openai">GPT-4</option>
-                        <option value="gpt-4-turbo" data-provider="openai">GPT-4 Turbo</option>
-                        
-                        <!-- Anthropic models -->
-                        <option value="claude-3-sonnet-20240229" data-provider="anthropic">Claude 3 Sonnet</option>
-                        <option value="claude-3-opus-20240229" data-provider="anthropic">Claude 3 Opus</option>
-                        
-                        <!-- Google models -->
-                        <option value="gemini-pro" data-provider="google">Gemini Pro</option>
-                        <option value="gemini-pro-vision" data-provider="google">Gemini Pro Vision</option>
-                    </select>
-                    <small class="form-help">Select the AI model to use for email processing</small>
-                </div>
+          <div class="form-group">
+            <label for="model-select">Model</label>
+            <select id="model-select" class="form-control">
+              <!-- Ollama models -->
+              <option value="llama2" data-provider="ollama">Llama 2</option>
+              <option value="codellama" data-provider="ollama">Code Llama</option>
+              <option value="mistral" data-provider="ollama">Mistral</option>
+              <option value="vicuna" data-provider="ollama">Vicuna</option>
+              <option value="neural-chat" data-provider="ollama">Neural Chat</option>
 
-                <div class="form-group">
-                    <label for="api-key-input">API Key</label>
-                    <div class="key-input-container">
-                        <input type="password" id="api-key-input" class="form-control" placeholder="Enter your API key">
-                        <button type="button" id="toggle-key-visibility" class="btn btn-secondary">Show</button>
-                        <button type="button" id="test-api-key" class="btn btn-primary">Test</button>
-                    </div>
-                    <small class="form-help">
-                        Your API key is stored locally and never sent to our servers.
-                        <a href="#" id="api-key-help">Where to find API keys?</a>
-                    </small>
-                </div>
+              <!-- OpenAI models -->
+              <option value="gpt-3.5-turbo" data-provider="openai">GPT-3.5 Turbo</option>
+              <option value="gpt-4" data-provider="openai">GPT-4</option>
+              <option value="gpt-4-turbo" data-provider="openai">GPT-4 Turbo</option>
 
-                <div id="api-test-result" class="api-test-result" style="display: none;"></div>
-            </section>
+              <!-- Anthropic models -->
+              <option value="claude-3-sonnet-20240229" data-provider="anthropic">Claude 3 Sonnet</option>
+              <option value="claude-3-opus-20240229" data-provider="anthropic">Claude 3 Opus</option>
 
-            <!-- AI Behavior Settings -->
-            <section class="config-section">
-                <h2>AI Behavior</h2>
-                
-                <div class="form-group">
-                    <label for="max-tokens-slider">Max Tokens: <span id="max-tokens-display">500</span></label>
-                    <input type="range" id="max-tokens-slider" class="form-range" min="100" max="2000" value="500" step="50">
-                    <small class="form-help">Maximum number of tokens in AI responses</small>
-                </div>
+              <!-- Google models -->
+              <option value="gemini-pro" data-provider="google">Gemini Pro</option>
+              <option value="gemini-pro-vision" data-provider="google">Gemini Pro Vision</option>
+            </select>
+            <small class="form-help">Select the AI model to use for email processing</small>
+          </div>
 
-                <div class="form-group">
-                    <label for="temperature-slider">Temperature: <span id="temperature-display">0.7</span></label>
-                    <input type="range" id="temperature-slider" class="form-range" min="0" max="1" value="0.7" step="0.1">
-                    <small class="form-help">Controls randomness in AI responses (0 = deterministic, 1 = creative)</small>
-                </div>
-
-                <div class="form-group">
-                    <label for="language-select">Response Language</label>
-                    <select id="language-select" class="form-control">
-                        <option value="auto">Auto-detect</option>
-                        <option value="en">English</option>
-                        <option value="es">Spanish</option>
-                        <option value="fr">French</option>
-                        <option value="de">German</option>
-                        <option value="it">Italian</option>
-                        <option value="pt">Portuguese</option>
-                        <option value="zh">Chinese</option>
-                        <option value="ja">Japanese</option>
-                    </select>
-                    <small class="form-help">Language for AI-generated responses</small>
-                </div>
-            </section>
-
-            <!-- Feature Toggles -->
-            <section class="config-section">
-                <h2>Features</h2>
-                
-                <div class="toggle-group">
-                    <div class="toggle-item">
-                        <label class="toggle-label">
-                            <input type="checkbox" id="auto-analyze-toggle">
-                            <span class="toggle-slider"></span>
-                            <span class="toggle-text">Auto-analyze incoming emails</span>
-                        </label>
-                        <p class="toggle-description">Automatically analyze emails when you open them</p>
-                    </div>
-
-                    <div class="toggle-item">
-                        <label class="toggle-label">
-                            <input type="checkbox" id="smart-compose-toggle">
-                            <span class="toggle-slider"></span>
-                            <span class="toggle-text">Smart compose suggestions</span>
-                        </label>
-                        <p class="toggle-description">Show AI suggestions while composing emails</p>
-                    </div>
-
-                    <div class="toggle-item">
-                        <label class="toggle-label">
-                            <input type="checkbox" id="auto-reply-toggle">
-                            <span class="toggle-slider"></span>
-                            <span class="toggle-text">Auto-reply suggestions</span>
-                        </label>
-                        <p class="toggle-description">Suggest replies for common email types</p>
-                    </div>
-
-                    <div class="toggle-item">
-                        <label class="toggle-label">
-                            <input type="checkbox" id="task-extraction-toggle">
-                            <span class="toggle-slider"></span>
-                            <span class="toggle-text">Task extraction</span>
-                        </label>
-                        <p class="toggle-description">Automatically extract action items from emails</p>
-                    </div>
-
-                    <div class="toggle-item">
-                        <label class="toggle-label">
-                            <input type="checkbox" id="sentiment-analysis-toggle">
-                            <span class="toggle-slider"></span>
-                            <span class="toggle-text">Sentiment analysis</span>
-                        </label>
-                        <p class="toggle-description">Analyze emotional tone of emails</p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Privacy & Security -->
-            <section class="config-section">
-                <h2>Privacy & Security</h2>
-                
-                <div class="privacy-info">
-                    <div class="info-item">
-                        <h4>Data Privacy</h4>
-                        <p>Your email content is sent directly to the AI provider you choose. No data is stored on our servers.</p>
-                    </div>
-                    
-                    <div class="info-item">
-                        <h4>Local Storage</h4>
-                        <p>API keys and settings are stored locally in your Thunderbird profile.</p>
-                    </div>
-                    
-                    <div class="info-item">
-                        <h4>Data Retention</h4>
-                        <p>Check your AI provider's privacy policy for information about how they handle your data.</p>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label class="toggle-label">
-                        <input type="checkbox" id="debug-mode-toggle">
-                        <span class="toggle-slider"></span>
-                        <span class="toggle-text">Debug mode</span>
-                    </label>
-                    <p class="toggle-description">Enable detailed logging for troubleshooting</p>
-                </div>
-            </section>
-
-            <!-- Actions -->
-            <section class="actions-section">
-                <div class="action-buttons">
-                    <button id="save-settings" class="btn btn-primary btn-large">Save Settings</button>
-                    <button id="reset-settings" class="btn btn-secondary">Reset to Defaults</button>
-                    <button id="export-settings" class="btn btn-secondary">Export Settings</button>
-                    <button id="import-settings" class="btn btn-secondary">Import Settings</button>
-                </div>
-                
-                <div id="settings-status" class="status-message"></div>
-            </section>
-        </main>
-
-        <footer class="options-footer">
-            <div class="footer-content">
-                <p>Thunderbird AI Assistant v1.0.0 (Manifest V2)</p>
-                <div class="footer-links">
-                    <a href="https://github.com/yourusername/thunderbird-ai-assistant" target="_blank">GitHub</a>
-                    <a href="#" id="help-link">Help & Documentation</a>
-                    <a href="#" id="feedback-link">Send Feedback</a>
-                </div>
+          <div class="form-group">
+            <label for="api-key-input">API Key</label>
+            <div class="key-input-container">
+              <input type="password" id="api-key-input" class="form-control" placeholder="Enter your API key" />
+              <button type="button" id="toggle-key-visibility" class="btn btn-secondary">Show</button>
+              <button type="button" id="test-api-key" class="btn btn-primary">Test</button>
             </div>
-        </footer>
+            <small class="form-help">
+              Your API key is stored locally and never sent to our servers.
+              <a href="#" id="api-key-help">Where to find API keys?</a>
+            </small>
+          </div>
+
+          <div id="api-test-result" class="api-test-result" style="display: none"></div>
+        </section>
+
+        <!-- AI Behavior Settings -->
+        <section class="config-section">
+          <h2>AI Behavior</h2>
+
+          <div class="form-group">
+            <label for="max-tokens-slider">Max Tokens: <span id="max-tokens-display">500</span></label>
+            <input type="range" id="max-tokens-slider" class="form-range" min="100" max="2000" value="500" step="50" />
+            <small class="form-help">Maximum number of tokens in AI responses</small>
+          </div>
+
+          <div class="form-group">
+            <label for="temperature-slider">Temperature: <span id="temperature-display">0.7</span></label>
+            <input type="range" id="temperature-slider" class="form-range" min="0" max="1" value="0.7" step="0.1" />
+            <small class="form-help">Controls randomness in AI responses (0 = deterministic, 1 = creative)</small>
+          </div>
+
+          <div class="form-group">
+            <label for="language-select">Response Language</label>
+            <select id="language-select" class="form-control">
+              <option value="auto">Auto-detect</option>
+              <option value="en">English</option>
+              <option value="es">Spanish</option>
+              <option value="fr">French</option>
+              <option value="de">German</option>
+              <option value="it">Italian</option>
+              <option value="pt">Portuguese</option>
+              <option value="zh">Chinese</option>
+              <option value="ja">Japanese</option>
+            </select>
+            <small class="form-help">Language for AI-generated responses</small>
+          </div>
+        </section>
+
+        <!-- Feature Toggles -->
+        <section class="config-section">
+          <h2>Features</h2>
+
+          <div class="toggle-group">
+            <div class="toggle-item">
+              <label class="toggle-label">
+                <input type="checkbox" id="auto-analyze-toggle" />
+                <span class="toggle-slider"></span>
+                <span class="toggle-text">Auto-analyze incoming emails</span>
+              </label>
+              <p class="toggle-description">Automatically analyze emails when you open them</p>
+            </div>
+
+            <div class="toggle-item">
+              <label class="toggle-label">
+                <input type="checkbox" id="smart-compose-toggle" />
+                <span class="toggle-slider"></span>
+                <span class="toggle-text">Smart compose suggestions</span>
+              </label>
+              <p class="toggle-description">Show AI suggestions while composing emails</p>
+            </div>
+
+            <div class="toggle-item">
+              <label class="toggle-label">
+                <input type="checkbox" id="auto-reply-toggle" />
+                <span class="toggle-slider"></span>
+                <span class="toggle-text">Auto-reply suggestions</span>
+              </label>
+              <p class="toggle-description">Suggest replies for common email types</p>
+            </div>
+
+            <div class="toggle-item">
+              <label class="toggle-label">
+                <input type="checkbox" id="task-extraction-toggle" />
+                <span class="toggle-slider"></span>
+                <span class="toggle-text">Task extraction</span>
+              </label>
+              <p class="toggle-description">Automatically extract action items from emails</p>
+            </div>
+
+            <div class="toggle-item">
+              <label class="toggle-label">
+                <input type="checkbox" id="sentiment-analysis-toggle" />
+                <span class="toggle-slider"></span>
+                <span class="toggle-text">Sentiment analysis</span>
+              </label>
+              <p class="toggle-description">Analyze emotional tone of emails</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Privacy & Security -->
+        <section class="config-section">
+          <h2>Privacy & Security</h2>
+
+          <div class="privacy-info">
+            <div class="info-item">
+              <h4>Data Privacy</h4>
+              <p>Your email content is sent directly to the AI provider you choose. No data is stored on our servers.</p>
+            </div>
+
+            <div class="info-item">
+              <h4>Local Storage</h4>
+              <p>API keys and settings are stored locally in your Thunderbird profile.</p>
+            </div>
+
+            <div class="info-item">
+              <h4>Data Retention</h4>
+              <p>Check your AI provider's privacy policy for information about how they handle your data.</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="toggle-label">
+              <input type="checkbox" id="debug-mode-toggle" />
+              <span class="toggle-slider"></span>
+              <span class="toggle-text">Debug mode</span>
+            </label>
+            <p class="toggle-description">Enable detailed logging for troubleshooting</p>
+          </div>
+        </section>
+
+        <!-- Actions -->
+        <section class="actions-section">
+          <div class="action-buttons">
+            <button id="save-settings" class="btn btn-primary btn-large">Save Settings</button>
+            <button id="reset-settings" class="btn btn-secondary">Reset to Defaults</button>
+            <button id="export-settings" class="btn btn-secondary">Export Settings</button>
+            <button id="import-settings" class="btn btn-secondary">Import Settings</button>
+          </div>
+
+          <div id="settings-status" class="status-message"></div>
+        </section>
+      </main>
+
+      <footer class="options-footer">
+        <div class="footer-content">
+          <p>Thunderbird AI Assistant v1.0.0 (Manifest V2)</p>
+          <div class="footer-links">
+            <a href="https://github.com/yourusername/thunderbird-ai-assistant" target="_blank">GitHub</a>
+            <a href="#" id="help-link">Help & Documentation</a>
+            <a href="#" id="feedback-link">Send Feedback</a>
+          </div>
+        </div>
+      </footer>
     </div>
 
     <!-- API Key Help Modal -->
-    <div id="api-key-modal" class="modal" style="display: none;">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Where to Find API Keys</h3>
-                <button class="modal-close" id="close-api-modal">&times;</button>
-            </div>
-            <div class="modal-body">
-                <div class="provider-info">
-                <h4>Ollama (Local)</h4>
-                <p>Ollama runs locally on your machine. Make sure Ollama is installed and running at <code>http://localhost:11434</code>. No API key required.</p>
-                <p>Visit <a href="https://ollama.ai/" target="_blank">ollama.ai</a> for installation instructions.</p>
-                </div>
-
-                <div class="provider-info">
-                    <h4>OpenAI</h4>
-                    <p>Visit <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com/api-keys</a> to create and manage your API keys.</p>
-                </div>
-                
-                <div class="provider-info">
-                    <h4>Anthropic</h4>
-                    <p>Visit <a href="https://console.anthropic.com/" target="_blank">console.anthropic.com</a> to get your API key.</p>
-                </div>
-                
-                <div class="provider-info">
-                    <h4>Google AI</h4>
-                    <p>Visit <a href="https://makersuite.google.com/app/apikey" target="_blank">makersuite.google.com/app/apikey</a> to create an API key.</p>
-                </div>
-            </div>
+    <div id="api-key-modal" class="modal" style="display: none">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Where to Find API Keys</h3>
+          <button class="modal-close" id="close-api-modal">&times;</button>
         </div>
+        <div class="modal-body">
+          <div class="provider-info">
+            <h4>Ollama (Local)</h4>
+            <p>
+              Ollama runs locally on your machine. Make sure Ollama is installed and running at <code>http://localhost:11434</code>. No API key
+              required.
+            </p>
+            <p>Visit <a href="https://ollama.ai/" target="_blank">ollama.ai</a> for installation instructions.</p>
+          </div>
+
+          <div class="provider-info">
+            <h4>OpenAI</h4>
+            <p>
+              Visit <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com/api-keys</a> to create and manage your API
+              keys.
+            </p>
+          </div>
+
+          <div class="provider-info">
+            <h4>Anthropic</h4>
+            <p>Visit <a href="https://console.anthropic.com/" target="_blank">console.anthropic.com</a> to get your API key.</p>
+          </div>
+
+          <div class="provider-info">
+            <h4>Google AI</h4>
+            <p>Visit <a href="https://makersuite.google.com/app/apikey" target="_blank">makersuite.google.com/app/apikey</a> to create an API key.</p>
+          </div>
+        </div>
+      </div>
     </div>
 
     <script src="options.js"></script>
-</body>
+  </body>
 </html>

@@ -1,124 +1,122 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>AI Assistant - Compose</title>
-    <link rel="stylesheet" href="popup.css">
-</head>
-<body>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
     <div class="popup-container">
-        <div class="popup-header">
-            <h2>AI Assistant</h2>
-            <div class="status-indicator" id="connection-status">
-                <span class="status-dot"></span>
-                <span class="status-text">Checking...</span>
-            </div>
+      <div class="popup-header">
+        <h2>AI Assistant</h2>
+        <div class="status-indicator" id="connection-status">
+          <span class="status-dot"></span>
+          <span class="status-text">Checking...</span>
+        </div>
+      </div>
+
+      <div class="popup-content">
+        <!-- Quick Actions -->
+        <div class="section">
+          <h3>Quick Actions</h3>
+          <div class="action-buttons">
+            <button id="quick-analyze" class="action-btn" title="Analyze current draft">
+              <span class="icon">🔍</span>
+              <span>Analyze Draft</span>
+            </button>
+            <button id="quick-complete" class="action-btn" title="Complete email">
+              <span class="icon">✍️</span>
+              <span>Complete</span>
+            </button>
+            <button id="quick-improve" class="action-btn" title="Improve writing">
+              <span class="icon">✨</span>
+              <span>Improve</span>
+            </button>
+            <button id="quick-tone" class="action-btn" title="Adjust tone">
+              <span class="icon">🎯</span>
+              <span>Tone</span>
+            </button>
+          </div>
         </div>
 
-        <div class="popup-content">
-            <!-- Quick Actions -->
-            <div class="section">
-                <h3>Quick Actions</h3>
-                <div class="action-buttons">
-                    <button id="quick-analyze" class="action-btn" title="Analyze current draft">
-                        <span class="icon">🔍</span>
-                        <span>Analyze Draft</span>
-                    </button>
-                    <button id="quick-complete" class="action-btn" title="Complete email">
-                        <span class="icon">✍️</span>
-                        <span>Complete</span>
-                    </button>
-                    <button id="quick-improve" class="action-btn" title="Improve writing">
-                        <span class="icon">✨</span>
-                        <span>Improve</span>
-                    </button>
-                    <button id="quick-tone" class="action-btn" title="Adjust tone">
-                        <span class="icon">🎯</span>
-                        <span>Tone</span>
-                    </button>
-                </div>
+        <!-- AI Provider Settings -->
+        <div class="section">
+          <h3>AI Provider</h3>
+          <div class="provider-select">
+            <label for="ai-provider">Provider:</label>
+            <select id="ai-provider">
+              <option value="ollama">Ollama (Local)</option>
+              <option value="openai">OpenAI</option>
+              <option value="anthropic">Anthropic</option>
+              <option value="google">Google AI</option>
+            </select>
+          </div>
+
+          <div class="model-select">
+            <label for="ai-model">Model:</label>
+            <select id="ai-model">
+              <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+              <option value="gpt-4">GPT-4</option>
+              <option value="claude-3-sonnet-20240229">Claude 3 Sonnet</option>
+              <option value="gemini-pro">Gemini Pro</option>
+            </select>
+          </div>
+
+          <div class="api-key-input">
+            <label for="api-key">API Key:</label>
+            <div class="key-input-group">
+              <input type="password" id="api-key" placeholder="Enter your API key" />
+              <button id="toggle-key-visibility" class="toggle-btn" title="Show/Hide key">👁️</button>
             </div>
-
-            <!-- AI Provider Settings -->
-            <div class="section">
-                <h3>AI Provider</h3>
-                <div class="provider-select">
-                    <label for="ai-provider">Provider:</label>
-                    <select id="ai-provider">
-                        <option value="ollama">Ollama (Local)</option>
-                        <option value="openai">OpenAI</option>
-                        <option value="anthropic">Anthropic</option>
-                        <option value="google">Google AI</option>
-                    </select>
-                </div>
-                
-                <div class="model-select">
-                    <label for="ai-model">Model:</label>
-                    <select id="ai-model">
-                        <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
-                        <option value="gpt-4">GPT-4</option>
-                        <option value="claude-3-sonnet-20240229">Claude 3 Sonnet</option>
-                        <option value="gemini-pro">Gemini Pro</option>
-                    </select>
-                </div>
-
-                <div class="api-key-input">
-                    <label for="api-key">API Key:</label>
-                    <div class="key-input-group">
-                        <input type="password" id="api-key" placeholder="Enter your API key">
-                        <button id="toggle-key-visibility" class="toggle-btn" title="Show/Hide key">👁️</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- AI Settings -->
-            <div class="section">
-                <h3>Settings</h3>
-                <div class="setting-item">
-                    <label for="max-tokens">Max Tokens:</label>
-                    <input type="range" id="max-tokens" min="100" max="2000" value="500" class="range-input">
-                    <span id="max-tokens-value" class="range-value">500</span>
-                </div>
-                
-                <div class="setting-item">
-                    <label for="temperature">Temperature:</label>
-                    <input type="range" id="temperature" min="0" max="1" step="0.1" value="0.7" class="range-input">
-                    <span id="temperature-value" class="range-value">0.7</span>
-                </div>
-
-                <div class="setting-item">
-                    <label class="checkbox-label">
-                        <input type="checkbox" id="auto-analyze">
-                        <span class="checkmark"></span>
-                        Auto-analyze drafts
-                    </label>
-                </div>
-
-                <div class="setting-item">
-                    <label class="checkbox-label">
-                        <input type="checkbox" id="smart-compose">
-                        <span class="checkmark"></span>
-                        Smart compose suggestions
-                    </label>
-                </div>
-            </div>
-
-            <!-- Status Display -->
-            <div class="section">
-                <h3>Status</h3>
-                <div id="status-message" class="status-message">
-                    Ready to assist
-                </div>
-            </div>
+          </div>
         </div>
 
-        <div class="popup-footer">
-            <button id="save-settings" class="btn btn-primary">Save Settings</button>
-            <button id="open-options" class="btn btn-secondary">Options</button>
+        <!-- AI Settings -->
+        <div class="section">
+          <h3>Settings</h3>
+          <div class="setting-item">
+            <label for="max-tokens">Max Tokens:</label>
+            <input type="range" id="max-tokens" min="100" max="2000" value="500" class="range-input" />
+            <span id="max-tokens-value" class="range-value">500</span>
+          </div>
+
+          <div class="setting-item">
+            <label for="temperature">Temperature:</label>
+            <input type="range" id="temperature" min="0" max="1" step="0.1" value="0.7" class="range-input" />
+            <span id="temperature-value" class="range-value">0.7</span>
+          </div>
+
+          <div class="setting-item">
+            <label class="checkbox-label">
+              <input type="checkbox" id="auto-analyze" />
+              <span class="checkmark"></span>
+              Auto-analyze drafts
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <label class="checkbox-label">
+              <input type="checkbox" id="smart-compose" />
+              <span class="checkmark"></span>
+              Smart compose suggestions
+            </label>
+          </div>
         </div>
+
+        <!-- Status Display -->
+        <div class="section">
+          <h3>Status</h3>
+          <div id="status-message" class="status-message">Ready to assist</div>
+        </div>
+      </div>
+
+      <div class="popup-footer">
+        <button id="save-settings" class="btn btn-primary">Save Settings</button>
+        <button id="open-options" class="btn btn-secondary">Options</button>
+      </div>
     </div>
 
     <script src="popup.js"></script>
-</body>
+  </body>
 </html>

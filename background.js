@@ -7,30 +7,30 @@ class AIService {
       ollama: {
         url: 'http://localhost:11434/api/generate',
         headers: (apiKey) => ({
-          'Content-Type': 'application/json'
-        })
-      },      
+          'Content-Type': 'application/json',
+        }),
+      },
       openai: {
         url: 'https://api.openai.com/v1/chat/completions',
         headers: (apiKey) => ({
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
-        })
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        }),
       },
       anthropic: {
         url: 'https://api.anthropic.com/v1/messages',
         headers: (apiKey) => ({
           'x-api-key': apiKey,
           'Content-Type': 'application/json',
-          'anthropic-version': '2023-06-01'
-        })
+          'anthropic-version': '2023-06-01',
+        }),
       },
       google: {
         url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent',
         headers: (apiKey) => ({
-          'Content-Type': 'application/json'
-        })
-      }
+          'Content-Type': 'application/json',
+        }),
+      },
     };
   }
 
@@ -42,7 +42,7 @@ class AIService {
       }
 
       let requestBody;
-      
+
       if (provider === 'ollama') {
         requestBody = {
           model: options.model || 'llama2',
@@ -50,40 +50,38 @@ class AIService {
           stream: false,
           options: {
             temperature: options.temperature || 0.7,
-            num_predict: options.maxTokens || 500
-          }
+            num_predict: options.maxTokens || 500,
+          },
         };
       } else if (provider === 'openai') {
         requestBody = {
           model: options.model || 'gpt-3.5-turbo',
           messages: [{ role: 'user', content: prompt }],
           max_tokens: options.maxTokens || 500,
-          temperature: options.temperature || 0.7
+          temperature: options.temperature || 0.7,
         };
       } else if (provider === 'anthropic') {
         requestBody = {
           model: options.model || 'claude-3-sonnet-20240229',
           max_tokens: options.maxTokens || 500,
-          messages: [{ role: 'user', content: prompt }]
+          messages: [{ role: 'user', content: prompt }],
         };
       } else if (provider === 'google') {
         requestBody = {
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
             maxOutputTokens: options.maxTokens || 500,
-            temperature: options.temperature || 0.7
-          }
+            temperature: options.temperature || 0.7,
+          },
         };
       }
 
-      const url = provider === 'google' ? 
-        `${config.url}?key=${apiKey}` : 
-        config.url;
+      const url = provider === 'google' ? `${config.url}?key=${apiKey}` : config.url;
 
       const response = await fetch(url, {
         method: 'POST',
         headers: config.headers(apiKey),
-        body: JSON.stringify(requestBody)
+        body: JSON.stringify(requestBody),
       });
 
       if (!response.ok) {
@@ -91,7 +89,7 @@ class AIService {
       }
 
       const data = await response.json();
-      
+
       // Extract response text based on provider
       let responseText;
       if (provider === 'ollama') {
@@ -126,7 +124,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
       maxTokens: 500,
       temperature: 0.7,
       autoAnalyze: true,
-      smartCompose: true
+      smartCompose: true,
     });
   }
 });
@@ -139,27 +137,27 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         case 'analyzeEmail':
           await handleEmailAnalysis(message, sendResponse);
           break;
-          
+
         case 'generateResponse':
           await handleResponseGeneration(message, sendResponse);
           break;
-          
+
         case 'completeEmail':
           await handleEmailCompletion(message, sendResponse);
           break;
-          
+
         case 'getSettings':
           await handleGetSettings(sendResponse);
           break;
-          
+
         case 'updateSettings':
           await handleUpdateSettings(message.settings, sendResponse);
           break;
-          
+
         case 'testConnection':
           await handleTestConnection(message.settings, sendResponse);
           break;
-          
+
         default:
           sendResponse({ error: 'Unknown action' });
       }
@@ -167,7 +165,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       sendResponse({ error: error.message });
     }
   })();
-  
+
   return true; // Keep message channel open for async response
 });
 
@@ -201,16 +199,11 @@ Provide a concise analysis in JSON format:
 }
 `;
 
-  const analysis = await aiService.callAI(
-    settings.aiProvider,
-    analysisPrompt,
-    settings.apiKey,
-    {
-      model: settings.model,
-      maxTokens: 300,
-      temperature: 0.3
-    }
-  );
+  const analysis = await aiService.callAI(settings.aiProvider, analysisPrompt, settings.apiKey, {
+    model: settings.model,
+    maxTokens: 300,
+    temperature: 0.3,
+  });
 
   sendResponse({ analysis });
 }
@@ -242,16 +235,11 @@ Generate a response that is:
 Response:
 `;
 
-  const response = await aiService.callAI(
-    settings.aiProvider,
-    responsePrompt,
-    settings.apiKey,
-    {
-      model: settings.model,
-      maxTokens: settings.maxTokens,
-      temperature: settings.temperature
-    }
-  );
+  const response = await aiService.callAI(settings.aiProvider, responsePrompt, settings.apiKey, {
+    model: settings.model,
+    maxTokens: settings.maxTokens,
+    temperature: settings.temperature,
+  });
 
   sendResponse({ response });
 }
@@ -280,16 +268,11 @@ Complete the email in a natural, professional manner that:
 Completed email:
 `;
 
-  const completion = await aiService.callAI(
-    settings.aiProvider,
-    completionPrompt,
-    settings.apiKey,
-    {
-      model: settings.model,
-      maxTokens: settings.maxTokens,
-      temperature: settings.temperature
-    }
-  );
+  const completion = await aiService.callAI(settings.aiProvider, completionPrompt, settings.apiKey, {
+    model: settings.model,
+    maxTokens: settings.maxTokens,
+    temperature: settings.temperature,
+  });
 
   sendResponse({ completion });
 }
@@ -303,17 +286,12 @@ async function handleTestConnection(settings, sendResponse) {
 
   try {
     const testPrompt = 'Hello, this is a connection test. Please respond with "Connection successful".';
-    const response = await aiService.callAI(
-      settings.aiProvider,
-      testPrompt,
-      settings.apiKey,
-      {
-        model: settings.model,
-        maxTokens: 50,
-        temperature: 0.1
-      }
-    );
-    
+    const response = await aiService.callAI(settings.aiProvider, testPrompt, settings.apiKey, {
+      model: settings.model,
+      maxTokens: 50,
+      temperature: 0.1,
+    });
+
     sendResponse({ success: true, response });
   } catch (error) {
     sendResponse({ error: error.message });
@@ -333,16 +311,8 @@ async function handleUpdateSettings(newSettings, sendResponse) {
 
 // Utility function to get settings
 async function getSettings() {
-  const result = await chrome.storage.sync.get([
-    'aiProvider',
-    'apiKey',
-    'model',
-    'maxTokens',
-    'temperature',
-    'autoAnalyze',
-    'smartCompose'
-  ]);
-  
+  const result = await chrome.storage.sync.get(['aiProvider', 'apiKey', 'model', 'maxTokens', 'temperature', 'autoAnalyze', 'smartCompose']);
+
   return {
     aiProvider: result.aiProvider || 'openai',
     apiKey: result.apiKey || '',
@@ -350,7 +320,7 @@ async function getSettings() {
     maxTokens: result.maxTokens || 500,
     temperature: result.temperature || 0.7,
     autoAnalyze: result.autoAnalyze !== false,
-    smartCompose: result.smartCompose !== false
+    smartCompose: result.smartCompose !== false,
   };
 }
 
@@ -358,13 +328,13 @@ async function getSettings() {
 if (typeof browser !== 'undefined' && browser.compose) {
   browser.compose.onBeforeSend.addListener(async (tab, details) => {
     const settings = await getSettings();
-    
+
     if (settings.smartCompose && settings.apiKey) {
       // Could implement smart suggestions before sending
       // For now, just allow the send
       return { cancel: false };
     }
-    
+
     return { cancel: false };
   });
 }

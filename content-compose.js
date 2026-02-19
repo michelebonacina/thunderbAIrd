@@ -13,7 +13,7 @@ class ComposeAIAssistant {
 
   async init() {
     if (this.isInitialized) return;
-    
+
     try {
       await this.waitForComposeWindow();
       this.createAIInterface();
@@ -35,7 +35,7 @@ class ComposeAIAssistant {
           resolve();
         }
       }, 100);
-      
+
       // Timeout after 5 seconds
       setTimeout(() => {
         clearInterval(checkInterval);
@@ -136,7 +136,7 @@ class ComposeAIAssistant {
       observer.observe(editor, {
         childList: true,
         subtree: true,
-        characterData: true
+        characterData: true,
       });
     }
   }
@@ -167,7 +167,7 @@ class ComposeAIAssistant {
   toggleAIPanel() {
     const content = this.aiPanel.querySelector('.ai-content');
     const toggle = document.getElementById('ai-toggle');
-    
+
     if (content.style.display === 'none') {
       content.style.display = 'block';
       toggle.textContent = '−';
@@ -179,11 +179,11 @@ class ComposeAIAssistant {
 
   async analyzeDraft() {
     this.showStatus('Analyzing draft...', 'loading');
-    
+
     try {
       const content = this.getEmailContent();
       const subject = this.getSubject();
-      
+
       if (!content.trim()) {
         this.showStatus('No content to analyze', 'error');
         return;
@@ -196,8 +196,8 @@ class ComposeAIAssistant {
           from: 'me',
           to: this.getRecipients(),
           subject: subject,
-          body: content
-        }
+          body: content,
+        },
       });
 
       if (response.error) {
@@ -213,10 +213,10 @@ class ComposeAIAssistant {
 
   async completeEmail() {
     this.showStatus('Generating completion...', 'loading');
-    
+
     try {
       const content = this.getEmailContent();
-      
+
       if (!content.trim()) {
         this.showStatus('No content to complete', 'error');
         return;
@@ -225,7 +225,7 @@ class ComposeAIAssistant {
       const response = await chrome.runtime.sendMessage({
         action: 'completeEmail',
         partialContent: content,
-        context: 'Professional email composition'
+        context: 'Professional email composition',
       });
 
       if (response.error) {
@@ -241,10 +241,10 @@ class ComposeAIAssistant {
 
   async improveWriting() {
     this.showStatus('Improving writing...', 'loading');
-    
+
     try {
       const content = this.getEmailContent();
-      
+
       if (!content.trim()) {
         this.showStatus('No content to improve', 'error');
         return;
@@ -256,9 +256,9 @@ class ComposeAIAssistant {
           from: 'me',
           to: this.getRecipients(),
           subject: this.getSubject(),
-          body: content
+          body: content,
         },
-        intent: 'Improve the writing quality, clarity, and professionalism of this email'
+        intent: 'Improve the writing quality, clarity, and professionalism of this email',
       });
 
       if (response.error) {
@@ -274,10 +274,10 @@ class ComposeAIAssistant {
 
   async adjustTone() {
     this.showStatus('Adjusting tone...', 'loading');
-    
+
     try {
       const content = this.getEmailContent();
-      
+
       if (!content.trim()) {
         this.showStatus('No content to adjust', 'error');
         return;
@@ -289,9 +289,9 @@ class ComposeAIAssistant {
           from: 'me',
           to: this.getRecipients(),
           subject: this.getSubject(),
-          body: content
+          body: content,
         },
-        intent: 'Adjust the tone to be more professional and appropriate for business communication'
+        intent: 'Adjust the tone to be more professional and appropriate for business communication',
       });
 
       if (response.error) {
@@ -312,7 +312,7 @@ class ComposeAIAssistant {
 
       const content = this.getEmailContent();
       const lastSentence = this.getLastIncompleteSentence(content);
-      
+
       if (lastSentence && lastSentence.length > 10) {
         // Could implement smart completion suggestions here
         // For now, we'll skip auto-suggestions to avoid being intrusive
@@ -330,10 +330,10 @@ class ComposeAIAssistant {
   showAnalysis(analysis) {
     try {
       const analysisData = typeof analysis === 'string' ? JSON.parse(analysis) : analysis;
-      
+
       const suggestionsDiv = document.getElementById('ai-suggestions');
       const suggestionsList = document.getElementById('suggestions-list');
-      
+
       suggestionsList.innerHTML = `
         <div class="analysis-item">
           <strong>Sentiment:</strong> ${analysisData.sentiment || 'N/A'}
@@ -348,7 +348,7 @@ class ComposeAIAssistant {
           <strong>Response Type:</strong> ${analysisData.responseType || 'N/A'}
         </div>
       `;
-      
+
       suggestionsDiv.style.display = 'block';
     } catch (error) {
       console.error('Error displaying analysis:', error);
@@ -359,7 +359,7 @@ class ComposeAIAssistant {
   showSuggestion(suggestion) {
     const suggestionText = document.getElementById('suggestion-text');
     suggestionText.textContent = suggestion;
-    
+
     this.suggestionPanel.style.display = 'block';
     this.positionSuggestionPanel();
   }
@@ -379,14 +379,14 @@ class ComposeAIAssistant {
   acceptSuggestion() {
     const suggestionText = document.getElementById('suggestion-text').textContent;
     const editor = this.getEditor();
-    
+
     if (editor && suggestionText) {
       if (editor.innerText !== undefined) {
         editor.innerText = suggestionText;
       } else {
         editor.textContent = suggestionText;
       }
-      
+
       this.rejectSuggestion(); // Hide the panel
       this.showStatus('Suggestion applied', 'success');
     }
@@ -400,7 +400,7 @@ class ComposeAIAssistant {
     const statusDiv = document.getElementById('ai-status');
     statusDiv.textContent = message;
     statusDiv.className = `ai-status ${type}`;
-    
+
     // Clear status after 3 seconds
     setTimeout(() => {
       if (statusDiv.textContent === message) {

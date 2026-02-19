@@ -60,7 +60,7 @@ class ComposePopup {
     // Update provider and model
     const providerSelect = document.getElementById('ai-provider');
     const modelSelect = document.getElementById('ai-model');
-    
+
     if (providerSelect) providerSelect.value = this.settings.aiProvider || 'openai';
     if (modelSelect) modelSelect.value = this.settings.model || 'gpt-3.5-turbo';
 
@@ -88,7 +88,7 @@ class ComposePopup {
     // Update checkboxes
     const autoAnalyzeCheckbox = document.getElementById('auto-analyze');
     const smartComposeCheckbox = document.getElementById('smart-compose');
-    
+
     if (autoAnalyzeCheckbox) autoAnalyzeCheckbox.checked = this.settings.autoAnalyze !== false;
     if (smartComposeCheckbox) smartComposeCheckbox.checked = this.settings.smartCompose !== false;
 
@@ -111,25 +111,25 @@ class ComposePopup {
         { value: 'codellama', text: 'Code Llama' },
         { value: 'mistral', text: 'Mistral' },
         { value: 'vicuna', text: 'Vicuna' },
-        { value: 'neural-chat', text: 'Neural Chat' }
+        { value: 'neural-chat', text: 'Neural Chat' },
       ],
       openai: [
         { value: 'gpt-3.5-turbo', text: 'GPT-3.5 Turbo' },
         { value: 'gpt-4', text: 'GPT-4' },
-        { value: 'gpt-4-turbo', text: 'GPT-4 Turbo' }
+        { value: 'gpt-4-turbo', text: 'GPT-4 Turbo' },
       ],
       anthropic: [
         { value: 'claude-3-sonnet-20240229', text: 'Claude 3 Sonnet' },
-        { value: 'claude-3-opus-20240229', text: 'Claude 3 Opus' }
+        { value: 'claude-3-opus-20240229', text: 'Claude 3 Opus' },
       ],
       google: [
         { value: 'gemini-pro', text: 'Gemini Pro' },
-        { value: 'gemini-pro-vision', text: 'Gemini Pro Vision' }
-      ]
+        { value: 'gemini-pro-vision', text: 'Gemini Pro Vision' },
+      ],
     };
 
     const providerModels = models[provider] || models.openai;
-    providerModels.forEach(model => {
+    providerModels.forEach((model) => {
       const option = document.createElement('option');
       option.value = model.value;
       option.textContent = model.text;
@@ -137,7 +137,7 @@ class ComposePopup {
     });
 
     // Set current model if available
-    if (this.settings.model && providerModels.some(m => m.value === this.settings.model)) {
+    if (this.settings.model && providerModels.some((m) => m.value === this.settings.model)) {
       modelSelect.value = this.settings.model;
     }
   }
@@ -178,7 +178,7 @@ class ComposePopup {
   toggleKeyVisibility() {
     const apiKeyInput = document.getElementById('api-key');
     const toggleButton = document.getElementById('toggle-key-visibility');
-    
+
     if (apiKeyInput && toggleButton) {
       if (apiKeyInput.type === 'password') {
         apiKeyInput.type = 'text';
@@ -192,7 +192,7 @@ class ComposePopup {
 
   async quickAnalyze() {
     this.showStatus('Analyzing draft...', 'loading');
-    
+
     try {
       // Get current compose tab (Manifest V2 style)
       const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -203,7 +203,7 @@ class ComposePopup {
 
       // Send message to content script
       const response = await chrome.tabs.sendMessage(tabs[0].id, {
-        action: 'analyzeDraft'
+        action: 'analyzeDraft',
       });
 
       if (response && response.error) {
@@ -218,7 +218,7 @@ class ComposePopup {
 
   async quickComplete() {
     this.showStatus('Completing email...', 'loading');
-    
+
     try {
       const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
       if (tabs.length === 0) {
@@ -227,7 +227,7 @@ class ComposePopup {
       }
 
       const response = await chrome.tabs.sendMessage(tabs[0].id, {
-        action: 'completeEmail'
+        action: 'completeEmail',
       });
 
       if (response && response.error) {
@@ -242,7 +242,7 @@ class ComposePopup {
 
   async quickImprove() {
     this.showStatus('Improving writing...', 'loading');
-    
+
     try {
       const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
       if (tabs.length === 0) {
@@ -251,7 +251,7 @@ class ComposePopup {
       }
 
       const response = await chrome.tabs.sendMessage(tabs[0].id, {
-        action: 'improveWriting'
+        action: 'improveWriting',
       });
 
       if (response && response.error) {
@@ -266,7 +266,7 @@ class ComposePopup {
 
   async quickAdjustTone() {
     this.showStatus('Adjusting tone...', 'loading');
-    
+
     try {
       const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
       if (tabs.length === 0) {
@@ -275,7 +275,7 @@ class ComposePopup {
       }
 
       const response = await chrome.tabs.sendMessage(tabs[0].id, {
-        action: 'adjustTone'
+        action: 'adjustTone',
       });
 
       if (response && response.error) {
@@ -292,7 +292,7 @@ class ComposePopup {
     try {
       const response = await chrome.runtime.sendMessage({
         action: 'updateSettings',
-        settings: this.settings
+        settings: this.settings,
       });
 
       if (response.error) {
@@ -324,7 +324,7 @@ class ComposePopup {
     try {
       const response = await chrome.runtime.sendMessage({
         action: 'testConnection',
-        settings: this.settings
+        settings: this.settings,
       });
 
       if (response.error) {
@@ -349,7 +349,7 @@ class ComposePopup {
     if (statusDiv) {
       statusDiv.textContent = message;
       statusDiv.className = `status-message ${type}`;
-      
+
       // Clear status after 3 seconds
       setTimeout(() => {
         if (statusDiv.textContent === message) {

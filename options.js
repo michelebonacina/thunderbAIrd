@@ -16,7 +16,7 @@ class OptionsManager {
       autoReply: false,
       taskExtraction: true,
       sentimentAnalysis: true,
-      debugMode: false
+      debugMode: false,
     };
     this.init();
   }
@@ -100,12 +100,12 @@ class OptionsManager {
     // Update provider and model
     const providerSelect = document.getElementById('provider-select');
     const modelSelect = document.getElementById('model-select');
-    
+
     if (providerSelect) {
       providerSelect.value = this.settings.aiProvider;
       this.updateModelOptions(this.settings.aiProvider);
     }
-    
+
     if (modelSelect) {
       modelSelect.value = this.settings.model;
     }
@@ -139,11 +139,15 @@ class OptionsManager {
 
     // Update feature toggles
     const toggles = [
-      'auto-analyze-toggle', 'smart-compose-toggle', 'auto-reply-toggle',
-      'task-extraction-toggle', 'sentiment-analysis-toggle', 'debug-mode-toggle'
+      'auto-analyze-toggle',
+      'smart-compose-toggle',
+      'auto-reply-toggle',
+      'task-extraction-toggle',
+      'sentiment-analysis-toggle',
+      'debug-mode-toggle',
     ];
 
-    toggles.forEach(toggleId => {
+    toggles.forEach((toggleId) => {
       const toggle = document.getElementById(toggleId);
       if (toggle) {
         const settingName = toggleId.replace('-toggle', '').replace(/-([a-z])/g, (match, letter) => letter.toUpperCase());
@@ -161,31 +165,31 @@ class OptionsManager {
 
     // Add provider-specific models
     const models = {
-// In the models object, add:
+      // In the models object, add:
       ollama: [
         { value: 'llama2', text: 'Llama 2' },
         { value: 'codellama', text: 'Code Llama' },
         { value: 'mistral', text: 'Mistral' },
         { value: 'vicuna', text: 'Vicuna' },
-        { value: 'neural-chat', text: 'Neural Chat' }
-      ],      
+        { value: 'neural-chat', text: 'Neural Chat' },
+      ],
       openai: [
         { value: 'gpt-3.5-turbo', text: 'GPT-3.5 Turbo' },
         { value: 'gpt-4', text: 'GPT-4' },
-        { value: 'gpt-4-turbo', text: 'GPT-4 Turbo' }
+        { value: 'gpt-4-turbo', text: 'GPT-4 Turbo' },
       ],
       anthropic: [
         { value: 'claude-3-sonnet-20240229', text: 'Claude 3 Sonnet' },
-        { value: 'claude-3-opus-20240229', text: 'Claude 3 Opus' }
+        { value: 'claude-3-opus-20240229', text: 'Claude 3 Opus' },
       ],
       google: [
         { value: 'gemini-pro', text: 'Gemini Pro' },
-        { value: 'gemini-pro-vision', text: 'Gemini Pro Vision' }
-      ]
+        { value: 'gemini-pro-vision', text: 'Gemini Pro Vision' },
+      ],
     };
 
     const providerModels = models[provider] || models.openai;
-    providerModels.forEach(model => {
+    providerModels.forEach((model) => {
       const option = document.createElement('option');
       option.value = model.value;
       option.textContent = model.text;
@@ -194,7 +198,7 @@ class OptionsManager {
     });
 
     // Set current model if available
-    if (this.settings.model && providerModels.some(m => m.value === this.settings.model)) {
+    if (this.settings.model && providerModels.some((m) => m.value === this.settings.model)) {
       modelSelect.value = this.settings.model;
     } else {
       // Set first model as default
@@ -259,7 +263,7 @@ class OptionsManager {
   toggleKeyVisibility() {
     const apiKeyInput = document.getElementById('api-key-input');
     const toggleButton = document.getElementById('toggle-key-visibility');
-    
+
     if (apiKeyInput && toggleButton) {
       if (apiKeyInput.type === 'password') {
         apiKeyInput.type = 'text';
@@ -274,7 +278,7 @@ class OptionsManager {
   async testApiKey() {
     const testResult = document.getElementById('api-test-result');
     const testButton = document.getElementById('test-api-key');
-    
+
     if (!testResult || !testButton) return;
 
     // Show loading state
@@ -287,7 +291,7 @@ class OptionsManager {
     try {
       const response = await chrome.runtime.sendMessage({
         action: 'testConnection',
-        settings: this.settings
+        settings: this.settings,
       });
 
       if (response.error) {
@@ -316,7 +320,7 @@ class OptionsManager {
     try {
       const response = await chrome.runtime.sendMessage({
         action: 'updateSettings',
-        settings: this.settings
+        settings: this.settings,
       });
 
       if (response.error) {
@@ -347,7 +351,7 @@ class OptionsManager {
       version: '1.0.0',
       manifestVersion: 2,
       timestamp: new Date().toISOString(),
-      settings: { ...this.settings, apiKey: '' } // Don't export API key
+      settings: { ...this.settings, apiKey: '' }, // Don't export API key
     };
 
     const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
@@ -365,7 +369,7 @@ class OptionsManager {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = '.json';
-    
+
     input.onchange = (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -374,7 +378,7 @@ class OptionsManager {
       reader.onload = (event) => {
         try {
           const importData = JSON.parse(event.target.result);
-          
+
           if (importData.settings) {
             // Don't import API key for security
             const importedSettings = { ...importData.settings, apiKey: this.settings.apiKey };
@@ -388,10 +392,10 @@ class OptionsManager {
           this.showStatus('Failed to import settings: Invalid JSON', 'error');
         }
       };
-      
+
       reader.readAsText(file);
     };
-    
+
     input.click();
   }
 
@@ -422,7 +426,7 @@ class OptionsManager {
     if (statusDiv) {
       statusDiv.textContent = message;
       statusDiv.className = `status-message ${type}`;
-      
+
       // Clear status after 5 seconds
       setTimeout(() => {
         if (statusDiv.textContent === message) {
