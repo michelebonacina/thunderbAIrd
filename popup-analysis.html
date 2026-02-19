@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Analysis - Message</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <div class="popup-container">
+        <div class="popup-header">
+            <h2>AI Message Analysis</h2>
+            <div class="status-indicator" id="connection-status">
+                <span class="status-dot"></span>
+                <span class="status-text">Checking...</span>
+            </div>
+        </div>
+
+        <div class="popup-content">
+            <!-- Quick Analysis -->
+            <div class="section">
+                <h3>Quick Analysis</h3>
+                <div class="action-buttons">
+                    <button id="analyze-sentiment" class="action-btn" title="Analyze sentiment and tone">
+                        <span class="icon">🎭</span>
+                        <span>Sentiment</span>
+                    </button>
+                    <button id="summarize-message" class="action-btn" title="Summarize the message">
+                        <span class="icon">📝</span>
+                        <span>Summarize</span>
+                    </button>
+                    <button id="extract-tasks" class="action-btn" title="Extract action items">
+                        <span class="icon">✅</span>
+                        <span>Tasks</span>
+                    </button>
+                    <button id="generate-reply" class="action-btn" title="Generate a reply">
+                        <span class="icon">💬</span>
+                        <span>Reply</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Analysis Results -->
+            <div class="section" id="analysis-results" style="display: none;">
+                <h3>Analysis Results</h3>
+                <div id="analysis-content" class="analysis-content"></div>
+            </div>
+
+            <!-- Reply Generation -->
+            <div class="section" id="reply-section" style="display: none;">
+                <h3>Suggested Reply</h3>
+                <div class="reply-container">
+                    <textarea id="reply-text" class="reply-textarea" placeholder="Generated reply will appear here..."></textarea>
+                    <div class="reply-actions">
+                        <button id="copy-reply" class="btn btn-small">Copy</button>
+                        <button id="use-reply" class="btn btn-primary">Use Reply</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Message Info -->
+            <div class="section">
+                <h3>Message Info</h3>
+                <div class="message-info">
+                    <div class="info-item">
+                        <strong>From:</strong>
+                        <span id="message-from">Loading...</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Subject:</strong>
+                        <span id="message-subject">Loading...</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Length:</strong>
+                        <span id="message-length">Loading...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Display -->
+            <div class="section">
+                <h3>Status</h3>
+                <div id="analysis-status" class="status-message">
+                    Ready to analyze
+                </div>
+            </div>
+        </div>
+
+        <div class="popup-footer">
+            <button id="refresh-analysis" class="btn btn-secondary">Refresh</button>
+            <button id="open-options" class="btn btn-secondary">Options</button>
+        </div>
+    </div>
+
+    <script src="popup-analysis.js"></script>
+</body>
+</html>

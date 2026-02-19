@@ -1,0 +1,432 @@
+// Thunderbird AI Assistant - Options Page Script (Manifest V2)
+// Handles the options page functionality
+
+class OptionsManager {
+  constructor() {
+    this.settings = {};
+    this.defaultSettings = {
+      aiProvider: 'openai',
+      apiKey: '',
+      model: 'gpt-3.5-turbo',
+      maxTokens: 500,
+      temperature: 0.7,
+      language: 'auto',
+      autoAnalyze: true,
+      smartCompose: true,
+      autoReply: false,
+      taskExtraction: true,
+      sentimentAnalysis: true,
+      debugMode: false
+    };
+    this.init();
+  }
+
+  async init() {
+    try {
+      await this.loadSettings();
+      this.setupEventListeners();
+      this.updateUI();
+      this.isInitialized = true;
+    } catch (error) {
+      console.error('Failed to initialize options (V2):', error);
+      this.showStatus('Failed to initialize options', 'error');
+    }
+  }
+
+  async loadSettings() {
+    return new Promise((resolve) => {
+      chrome.runtime.sendMessage({ action: 'getSettings' }, (response) => {
+        this.settings = { ...this.defaultSettings, ...(response.settings || {}) };
+        resolve();
+      });
+    });
+  }
+
+  setupEventListeners() {
+    // Provider and model
+    document.getElementById('provider-select')?.addEventListener('change', (e) => this.updateProvider(e.target.value));
+    document.getElementById('model-select')?.addEventListener('change', (e) => this.updateModel(e.target.value));
+
+    // API key
+    document.getElementById('api-key-input')?.addEventListener('input', (e) => this.updateApiKey(e.target.value));
+    document.getElementById('toggle-key-visibility')?.addEventListener('click', () => this.toggleKeyVisibility());
+    document.getElementById('test-api-key')?.addEventListener('click', () => this.testApiKey());
+
+    // Range sliders
+    document.getElementById('max-tokens-slider')?.addEventListener('input', (e) => this.updateMaxTokens(e.target.value));
+    document.getElementById('temperature-slider')?.addEventListener('input', (e) => this.updateTemperature(e.target.value));
+
+    // Language
+    document.getElementById('language-select')?.addEventListener('change', (e) => this.updateLanguage(e.target.value));
+
+    // Feature toggles
+    document.getElementById('auto-analyze-toggle')?.addEventListener('change', (e) => this.updateAutoAnalyze(e.target.checked));
+    document.getElementById('smart-compose-toggle')?.addEventListener('change', (e) => this.updateSmartCompose(e.target.checked));
+    document.getElementById('auto-reply-toggle')?.addEventListener('change', (e) => this.updateAutoReply(e.target.checked));
+    document.getElementById('task-extraction-toggle')?.addEventListener('change', (e) => this.updateTaskExtraction(e.target.checked));
+    document.getElementById('sentiment-analysis-toggle')?.addEventListener('change', (e) => this.updateSentimentAnalysis(e.target.checked));
+    document.getElementById('debug-mode-toggle')?.addEventListener('change', (e) => this.updateDebugMode(e.target.checked));
+
+    // Action buttons
+    document.getElementById('save-settings')?.addEventListener('click', () => this.saveSettings());
+    document.getElementById('reset-settings')?.addEventListener('click', () => this.resetSettings());
+    document.getElementById('export-settings')?.addEventListener('click', () => this.exportSettings());
+    document.getElementById('import-settings')?.addEventListener('click', () => this.importSettings());
+
+    // Help and feedback
+    document.getElementById('api-key-help')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      this.showApiKeyHelp();
+    });
+    document.getElementById('help-link')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      this.openHelp();
+    });
+    document.getElementById('feedback-link')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      this.sendFeedback();
+    });
+
+    // Modal
+    document.getElementById('close-api-modal')?.addEventListener('click', () => this.closeApiKeyModal());
+    document.getElementById('api-key-modal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'api-key-modal') {
+        this.closeApiKeyModal();
+      }
+    });
+  }
+
+  updateUI() {
+    // Update provider and model
+    const providerSelect = document.getElementById('provider-select');
+    const modelSelect = document.getElementById('model-select');
+    
+    if (providerSelect) {
+      providerSelect.value = this.settings.aiProvider;
+      this.updateModelOptions(this.settings.aiProvider);
+    }
+    
+    if (modelSelect) {
+      modelSelect.value = this.settings.model;
+    }
+
+    // Update API key
+    const apiKeyInput = document.getElementById('api-key-input');
+    if (apiKeyInput) {
+      apiKeyInput.value = this.settings.apiKey || '';
+    }
+
+    // Update range sliders
+    const maxTokensSlider = document.getElementById('max-tokens-slider');
+    const maxTokensDisplay = document.getElementById('max-tokens-display');
+    if (maxTokensSlider && maxTokensDisplay) {
+      maxTokensSlider.value = this.settings.maxTokens;
+      maxTokensDisplay.textContent = this.settings.maxTokens;
+    }
+
+    const temperatureSlider = document.getElementById('temperature-slider');
+    const temperatureDisplay = document.getElementById('temperature-display');
+    if (temperatureSlider && temperatureDisplay) {
+      temperatureSlider.value = this.settings.temperature;
+      temperatureDisplay.textContent = this.settings.temperature;
+    }
+
+    // Update language
+    const languageSelect = document.getElementById('language-select');
+    if (languageSelect) {
+      languageSelect.value = this.settings.language;
+    }
+
+    // Update feature toggles
+    const toggles = [
+      'auto-analyze-toggle', 'smart-compose-toggle', 'auto-reply-toggle',
+      'task-extraction-toggle', 'sentiment-analysis-toggle', 'debug-mode-toggle'
+    ];
+
+    toggles.forEach(toggleId => {
+      const toggle = document.getElementById(toggleId);
+      if (toggle) {
+        const settingName = toggleId.replace('-toggle', '').replace(/-([a-z])/g, (match, letter) => letter.toUpperCase());
+        toggle.checked = this.settings[settingName];
+      }
+    });
+  }
+
+  updateModelOptions(provider) {
+    const modelSelect = document.getElementById('model-select');
+    if (!modelSelect) return;
+
+    // Clear existing options
+    modelSelect.innerHTML = '';
+
+    // Add provider-specific models
+    const models = {
+      openai: [
+        { value: 'gpt-3.5-turbo', text: 'GPT-3.5 Turbo' },
+        { value: 'gpt-4', text: 'GPT-4' },
+        { value: 'gpt-4-turbo', text: 'GPT-4 Turbo' }
+      ],
+      anthropic: [
+        { value: 'claude-3-sonnet-20240229', text: 'Claude 3 Sonnet' },
+        { value: 'claude-3-opus-20240229', text: 'Claude 3 Opus' }
+      ],
+      google: [
+        { value: 'gemini-pro', text: 'Gemini Pro' },
+        { value: 'gemini-pro-vision', text: 'Gemini Pro Vision' }
+      ]
+    };
+
+    const providerModels = models[provider] || models.openai;
+    providerModels.forEach(model => {
+      const option = document.createElement('option');
+      option.value = model.value;
+      option.textContent = model.text;
+      option.setAttribute('data-provider', provider);
+      modelSelect.appendChild(option);
+    });
+
+    // Set current model if available
+    if (this.settings.model && providerModels.some(m => m.value === this.settings.model)) {
+      modelSelect.value = this.settings.model;
+    } else {
+      // Set first model as default
+      modelSelect.value = providerModels[0].value;
+      this.settings.model = providerModels[0].value;
+    }
+  }
+
+  updateProvider(provider) {
+    this.settings.aiProvider = provider;
+    this.updateModelOptions(provider);
+  }
+
+  updateModel(model) {
+    this.settings.model = model;
+  }
+
+  updateApiKey(apiKey) {
+    this.settings.apiKey = apiKey;
+  }
+
+  updateMaxTokens(value) {
+    this.settings.maxTokens = parseInt(value);
+    const display = document.getElementById('max-tokens-display');
+    if (display) display.textContent = value;
+  }
+
+  updateTemperature(value) {
+    this.settings.temperature = parseFloat(value);
+    const display = document.getElementById('temperature-display');
+    if (display) display.textContent = value;
+  }
+
+  updateLanguage(language) {
+    this.settings.language = language;
+  }
+
+  updateAutoAnalyze(checked) {
+    this.settings.autoAnalyze = checked;
+  }
+
+  updateSmartCompose(checked) {
+    this.settings.smartCompose = checked;
+  }
+
+  updateAutoReply(checked) {
+    this.settings.autoReply = checked;
+  }
+
+  updateTaskExtraction(checked) {
+    this.settings.taskExtraction = checked;
+  }
+
+  updateSentimentAnalysis(checked) {
+    this.settings.sentimentAnalysis = checked;
+  }
+
+  updateDebugMode(checked) {
+    this.settings.debugMode = checked;
+  }
+
+  toggleKeyVisibility() {
+    const apiKeyInput = document.getElementById('api-key-input');
+    const toggleButton = document.getElementById('toggle-key-visibility');
+    
+    if (apiKeyInput && toggleButton) {
+      if (apiKeyInput.type === 'password') {
+        apiKeyInput.type = 'text';
+        toggleButton.textContent = 'Hide';
+      } else {
+        apiKeyInput.type = 'password';
+        toggleButton.textContent = 'Show';
+      }
+    }
+  }
+
+  async testApiKey() {
+    const testResult = document.getElementById('api-test-result');
+    const testButton = document.getElementById('test-api-key');
+    
+    if (!testResult || !testButton) return;
+
+    // Show loading state
+    testButton.disabled = true;
+    testButton.textContent = 'Testing...';
+    testResult.style.display = 'block';
+    testResult.className = 'api-test-result loading';
+    testResult.textContent = 'Testing API connection...';
+
+    try {
+      const response = await chrome.runtime.sendMessage({
+        action: 'testConnection',
+        settings: this.settings
+      });
+
+      if (response.error) {
+        testResult.className = 'api-test-result error';
+        testResult.textContent = `Connection failed: ${response.error}`;
+      } else {
+        testResult.className = 'api-test-result success';
+        testResult.textContent = 'API connection successful!';
+      }
+    } catch (error) {
+      testResult.className = 'api-test-result error';
+      testResult.textContent = `Connection failed: ${error.message}`;
+    } finally {
+      testButton.disabled = false;
+      testButton.textContent = 'Test';
+    }
+  }
+
+  async saveSettings() {
+    const saveButton = document.getElementById('save-settings');
+    if (saveButton) {
+      saveButton.disabled = true;
+      saveButton.textContent = 'Saving...';
+    }
+
+    try {
+      const response = await chrome.runtime.sendMessage({
+        action: 'updateSettings',
+        settings: this.settings
+      });
+
+      if (response.error) {
+        this.showStatus(`Failed to save settings: ${response.error}`, 'error');
+      } else {
+        this.showStatus('Settings saved successfully!', 'success');
+      }
+    } catch (error) {
+      this.showStatus(`Failed to save settings: ${error.message}`, 'error');
+    } finally {
+      if (saveButton) {
+        saveButton.disabled = false;
+        saveButton.textContent = 'Save Settings';
+      }
+    }
+  }
+
+  async resetSettings() {
+    if (confirm('Are you sure you want to reset all settings to their default values? This will also clear your API key.')) {
+      this.settings = { ...this.defaultSettings };
+      this.updateUI();
+      this.showStatus('Settings reset to defaults', 'info');
+    }
+  }
+
+  exportSettings() {
+    const exportData = {
+      version: '1.0.0',
+      manifestVersion: 2,
+      timestamp: new Date().toISOString(),
+      settings: { ...this.settings, apiKey: '' } // Don't export API key
+    };
+
+    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'thunderbird-ai-assistant-settings-v2.json';
+    a.click();
+    URL.revokeObjectURL(url);
+
+    this.showStatus('Settings exported', 'success');
+  }
+
+  importSettings() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    
+    input.onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const importData = JSON.parse(event.target.result);
+          
+          if (importData.settings) {
+            // Don't import API key for security
+            const importedSettings = { ...importData.settings, apiKey: this.settings.apiKey };
+            this.settings = { ...this.defaultSettings, ...importedSettings };
+            this.updateUI();
+            this.showStatus('Settings imported successfully', 'success');
+          } else {
+            this.showStatus('Invalid settings file', 'error');
+          }
+        } catch (error) {
+          this.showStatus('Failed to import settings: Invalid JSON', 'error');
+        }
+      };
+      
+      reader.readAsText(file);
+    };
+    
+    input.click();
+  }
+
+  showApiKeyHelp() {
+    const modal = document.getElementById('api-key-modal');
+    if (modal) {
+      modal.style.display = 'block';
+    }
+  }
+
+  closeApiKeyModal() {
+    const modal = document.getElementById('api-key-modal');
+    if (modal) {
+      modal.style.display = 'none';
+    }
+  }
+
+  openHelp() {
+    window.open('https://github.com/yourusername/thunderbird-ai-assistant/blob/main/README.md', '_blank');
+  }
+
+  sendFeedback() {
+    window.open('https://github.com/yourusername/thunderbird-ai-assistant/issues', '_blank');
+  }
+
+  showStatus(message, type = 'info') {
+    const statusDiv = document.getElementById('settings-status');
+    if (statusDiv) {
+      statusDiv.textContent = message;
+      statusDiv.className = `status-message ${type}`;
+      
+      // Clear status after 5 seconds
+      setTimeout(() => {
+        if (statusDiv.textContent === message) {
+          statusDiv.textContent = '';
+          statusDiv.className = 'status-message';
+        }
+      }, 5000);
+    }
+  }
+}
+
+// Initialize options when DOM is loaded (Manifest V2 compatible)
+document.addEventListener('DOMContentLoaded', () => {
+  new OptionsManager();
+});

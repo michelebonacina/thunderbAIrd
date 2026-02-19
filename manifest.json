@@ -1,0 +1,84 @@
+{
+  "manifest_version": 2,
+  "name": "Thunderbird AI Assistant",
+  "version": "1.0.0",
+  "description": "AI-powered email analysis and composition assistant for Thunderbird",
+  "author": "Your Name",
+  "homepage_url": "https://github.com/yourusername/thunderbird-ai-assistant",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "tabs",
+    "compose",
+    "messagesRead",
+    "messagesModify"
+  ],
+  "host_permissions": [
+    "https://api.openai.com/*",
+    "https://api.anthropic.com/*",
+    "https://generativelanguage.googleapis.com/*"
+  ],
+  "background": {
+    "scripts": ["background.js"],
+    "persistent": false
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "chrome://messenger/content/messengercompose.xul",
+        "chrome://messenger/content/messengercompose.xhtml"
+      ],
+      "js": ["content-compose.js"],
+      "css": ["content-compose.css"]
+    },
+    {
+      "matches": [
+        "chrome://messenger/content/messageWindow.xul",
+        "chrome://messenger/content/messageWindow.xhtml"
+      ],
+      "js": ["content-message.js"],
+      "css": ["content-message.css"]
+    }
+  ],
+  "compose_action": {
+    "default_title": "AI Assistant",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "message_display_action": {
+    "default_title": "AI Analysis",
+    "default_popup": "popup-analysis.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "web_accessible_resources": [
+    "popup.html",
+    "popup-analysis.html",
+    "options.html"
+  ],
+  "applications": {
+    "gecko": {
+      "id": "ai-assistant@thunderbird.example.com",
+      "strict_min_version": "78.0"
+    }
+  }
+}
