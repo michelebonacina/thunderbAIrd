@@ -34,9 +34,16 @@ class MessageAnalysisPopup {
 
   async getCurrentMessage() {
     try {
-      const message = await messenger.messageDisplay.getDisplayedMessage();
-      this.currentMessage = message;
-      this.displayMessageInfo();
+      const tabs = await browser.tabs.query({ active: true, currentWindow: true });
+      if (tabs.length > 0) {
+        const response = await browser.runtime.sendMessage({
+          action: 'getMessageInfo',
+        });
+        if (response && !response.error) {
+          this.currentMessage = response.message;
+          this.displayMessageInfo();
+        }
+      }
     } catch (error) {
       console.error('Failed to get current message:', error);
     }

@@ -134,6 +134,10 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
   (async () => {
     try {
       switch (message.action) {
+        case 'getMessageInfo':
+          await handleGetMessageInfo(message, sendResponse);
+          break;
+
         case 'analyzeEmail':
           await handleEmailAnalysis(message, sendResponse);
           break;
@@ -168,6 +172,15 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   return true; // Keep message channel open for async response
 });
+
+async function handleGetMessageInfo(message, sendResponse) {
+  const mailMessage = await messenger.messageDisplay.getDisplayedMessage();
+  if (!mailMessage) {
+    sendResponse({ error: 'No message displayed' });
+    return;
+  }
+  sendResponse({ message: mailMessage });
+}
 
 // Email analysis handler
 async function handleEmailAnalysis(message, sendResponse) {
