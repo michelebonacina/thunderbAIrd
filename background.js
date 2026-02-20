@@ -264,21 +264,22 @@ async function handleEmailSummarization(message, sendResponse) {
   }
 
   const summarizationPrompt = `
-    Summarise the following email in third person (referring to both sender and recipient), 
-    in a single paragraph of no more than 3 sentences, 
-    focusing on key information and required actions. 
+    Summarise the following email in third person (referring to both sender and recipient) in no more than 50 words. 
+    Ignore greetings, pleasantries, and closing formulas. 
+    Focus only on key information and required actions. 
     If needed you can use bullets points to be more concise. 
-    Use STRICTLY the same language as the mail message.
+    You have to STRICTLY use the same language used in the mail message. 
     Mail message:
-    ---
+    ##Message start##
     ${message.email.body}
-    ---
+    ##Message endt##
+    Respond using the SAME language as the mail message.
   `;
 
   const summarization = await aiService.callAI(settings.aiProvider, summarizationPrompt, settings.apiKey, {
     model: settings.model,
-    maxTokens: 150,
-    temperature: 0.3,
+    maxTokens: settings.maxTokens,
+    temperature: settings.temperature,
   });
 
   sendResponse({ summarization });
