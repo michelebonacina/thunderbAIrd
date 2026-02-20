@@ -12,8 +12,8 @@ body {
   line-height: 1.5;
   color: #333;
   background: #f8f9fa;
-  min-width: 320px;
-  max-width: 400px;
+  min-width: 400px;
+  max-width: 600px;
 }
 
 .popup-container {
@@ -455,7 +455,7 @@ body {
 .info-item span {
   color: #6c757d;
   text-align: right;
-  max-width: 60%;
+  max-width: 80%;
   word-break: break-word;
 }
 
@@ -478,7 +478,7 @@ body {
 }
 
 /* Responsive */
-@media (max-width: 360px) {
+@media (max-width: 500px) {
   .action-buttons {
     grid-template-columns: 1fr;
   }
