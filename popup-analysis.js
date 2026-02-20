@@ -54,9 +54,9 @@ class MessageAnalysisPopup {
     const fromElement = document.getElementById('message-from');
     const subjectElement = document.getElementById('message-subject');
     const lengthElement = document.getElementById('message-length');
- 
+
     const fromMessage = (this.currentMessage.author || 'Unknown').split('<')[0].trim();
-    let subjectMessage = (this.currentMessage.subject || 'No subject');
+    let subjectMessage = this.currentMessage.subject || 'No subject';
     if (subjectMessage.length > 30) {
       subjectMessage = subjectMessage.substring(0, 30).trim() + '...';
     }
@@ -163,18 +163,16 @@ class MessageAnalysisPopup {
     }
 
     this.showStatus('Summarizing message...', 'loading');
-
     try {
       const response = await browser.runtime.sendMessage({
-        action: 'generateResponse',
+        action: 'summarizeEmail',
         email: this.currentMessage,
-        intent: 'Create a concise summary of this email highlighting the main points and any action items',
       });
 
       if (response.error) {
         this.showStatus(`Summarization failed: ${response.error}`, 'error');
       } else {
-        this.displaySummary(response.response);
+        this.displaySummary(response.summarization);
         this.showStatus('Summary ready', 'success');
       }
     } catch (error) {
@@ -358,14 +356,6 @@ class MessageAnalysisPopup {
     if (statusDiv) {
       statusDiv.textContent = message;
       statusDiv.className = `status-message ${type}`;
-
-      // Clear status after 3 seconds
-      setTimeout(() => {
-        if (statusDiv.textContent === message) {
-          statusDiv.textContent = '';
-          statusDiv.className = 'status-message';
-        }
-      }, 3000);
     }
   }
 }

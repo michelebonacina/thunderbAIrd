@@ -192,8 +192,8 @@ class OptionsManager {
         { value: 'gpt-4-turbo', text: 'GPT-4 Turbo' },
       ],
       anthropic: [
-        { value: 'claude-3-sonnet-20240229', text: 'Claude 3 Sonnet' },
-        { value: 'claude-3-opus-20240229', text: 'Claude 3 Opus' },
+        { value: 'claude-haiku-4-5-20251001', text: 'Claude Haiku 4.5' },
+        { value: 'claude-sonnet-4-6', text: 'Claude Sonnet 4.6' },
       ],
       google: [
         { value: 'gemini-pro', text: 'Gemini Pro' },

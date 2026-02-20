@@ -23,6 +23,7 @@ class AIService {
           'x-api-key': apiKey,
           'Content-Type': 'application/json',
           'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true',
         }),
       },
       google: {
@@ -77,7 +78,6 @@ class AIService {
       }
 
       const url = provider === 'google' ? `${config.url}?key=${apiKey}` : config.url;
-
       const response = await fetch(url, {
         method: 'POST',
         headers: config.headers(apiKey),
@@ -85,7 +85,19 @@ class AIService {
       });
 
       if (!response.ok) {
-        throw new Error(`AI API error: ${response.status} ${response.statusText}`);
+        const data = await response.json();
+        // Extract response error
+        let responseError;
+        if (provider === 'ollama') {
+          responseError = data.response || '';
+        } else if (provider === 'openai') {
+          responseError = data.choices[0]?.message?.content || '';
+        } else if (provider === 'anthropic') {
+          responseError = (data.error.type || '') + ' ' + (data.error.message || '');
+        } else if (provider === 'google') {
+          responseError = data.candidates[0]?.content?.parts[0]?.text || '';
+        }
+        throw new Error(`AI API error: ${response.status} ${responseError}`);
       }
 
       const data = await response.json();
@@ -135,11 +147,15 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
     try {
       switch (message.action) {
         case 'getMessageInfo':
-          await handleGetMessageInfo(message, sendResponse);
+          await handleMessageInfo(message, sendResponse);
           break;
 
         case 'analyzeEmail':
           await handleEmailAnalysis(message, sendResponse);
+          break;
+
+        case 'summarizeEmail':
+          await handleEmailSummarization(message, sendResponse);
           break;
 
         case 'generateResponse':
@@ -173,13 +189,31 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
   return true; // Keep message channel open for async response
 });
 
-async function handleGetMessageInfo(message, sendResponse) {
+// Get message info handler
+async function handleMessageInfo(message, sendResponse) {
   const mailMessage = await messenger.messageDisplay.getDisplayedMessage();
   if (!mailMessage) {
     sendResponse({ error: 'No message displayed' });
     return;
   }
+  const body = getBodyFromFullMessage(await messenger.messages.getFull(mailMessage.id));
+  mailMessage.body = body;
   sendResponse({ message: mailMessage });
+}
+
+// Get body from full message
+function getBodyFromFullMessage(message, body = '') {
+  if (message.parts) {
+    for (const part of message.parts) {
+      if (part.body) {
+        body += part.body;
+      }
+      if (part.parts) {
+        body = getBodyFromFullMessage(part, body);
+      }
+    }
+  }
+  return body;
 }
 
 // Email analysis handler
@@ -219,6 +253,35 @@ Provide a concise analysis in JSON format:
   });
 
   sendResponse({ analysis });
+}
+
+// Email summarization handler
+async function handleEmailSummarization(message, sendResponse) {
+  const settings = await getSettings();
+  if (!settings.apiKey) {
+    sendResponse({ error: 'API key not configured' });
+    return;
+  }
+
+  const summarizationPrompt = `
+    Summarise the following email in third person (referring to both sender and recipient), 
+    in a single paragraph of no more than 3 sentences, 
+    focusing on key information and required actions. 
+    If needed you can use bullets points to be more concise. 
+    Use STRICTLY the same language as the mail message.
+    Mail message:
+    ---
+    ${message.email.body}
+    ---
+  `;
+
+  const summarization = await aiService.callAI(settings.aiProvider, summarizationPrompt, settings.apiKey, {
+    model: settings.model,
+    maxTokens: 150,
+    temperature: 0.3,
+  });
+
+  sendResponse({ summarization });
 }
 
 // Response generation handler
@@ -298,13 +361,13 @@ async function handleTestConnection(settings, sendResponse) {
   }
 
   try {
-    const testPrompt = 'Hello, this is a connection test. Please respond with "Connection successful".';
+    const testPrompt = 'Hello, this is a connection test. Please respond with #Connection successful#.';
     const response = await aiService.callAI(settings.aiProvider, testPrompt, settings.apiKey, {
       model: settings.model,
       maxTokens: 50,
       temperature: 0.1,
     });
-
+    
     sendResponse({ success: true, response });
   } catch (error) {
     sendResponse({ error: error.message });
