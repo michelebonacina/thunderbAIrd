@@ -57,8 +57,8 @@ class MessageAnalysisPopup {
 
     const fromMessage = (this.currentMessage.author || 'Unknown').split('<')[0].trim();
     let subjectMessage = this.currentMessage.subject || 'No subject';
-    if (subjectMessage.length > 30) {
-      subjectMessage = subjectMessage.substring(0, 30).trim() + '...';
+    if (subjectMessage.length > 50) {
+      subjectMessage = subjectMessage.substring(0, 50).trim() + '...';
     }
     const lengthMessage = this.currentMessage.size || '-';
 
