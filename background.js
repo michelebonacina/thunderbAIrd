@@ -36,6 +36,7 @@ class AIService {
   }
 
   async callAI(provider, prompt, apiKey, options = {}) {
+    console.log(options);
     try {
       const config = this.providers[provider];
       if (!config) {
@@ -56,9 +57,9 @@ class AIService {
         };
       } else if (provider === 'openai') {
         requestBody = {
-          model: options.model || 'gpt-3.5-turbo',
+          model: options.model || 'gpt-5-nano-2025-08-07',
           messages: [{ role: 'user', content: prompt }],
-          max_tokens: options.maxTokens || 500,
+          max_completion_tokens: options.maxTokens || 500,
           temperature: options.temperature || 0.7,
         };
       } else if (provider === 'anthropic') {
@@ -89,13 +90,13 @@ class AIService {
         // Extract response error
         let responseError;
         if (provider === 'ollama') {
-          responseError = data.response || '';
+          responseError = data.response || 'Ollama error';
         } else if (provider === 'openai') {
-          responseError = data.choices[0]?.message?.content || '';
+          responseError = data.error?.message || 'OpenAI error';
         } else if (provider === 'anthropic') {
-          responseError = (data.error.type || '') + ' ' + (data.error.message || '');
+          responseError = (data.error.type || '') + ' ' + (data.error.message || 'Anthropic error');
         } else if (provider === 'google') {
-          responseError = data.candidates[0]?.content?.parts[0]?.text || '';
+          responseError = data.candidates[0]?.content?.parts[0]?.text || 'Google error';
         }
         throw new Error(`AI API error: ${response.status} ${responseError}`);
       }
@@ -132,7 +133,7 @@ browser.runtime.onInstalled.addListener(async (details) => {
     await browser.storage.sync.set({
       aiProvider: 'openai',
       apiKey: '',
-      model: 'gpt-3.5-turbo',
+      model: 'gpt-5-nano-2025-08-07',
       maxTokens: 500,
       temperature: 0.7,
       autoAnalyze: true,
@@ -365,10 +366,10 @@ async function handleTestConnection(settings, sendResponse) {
     const testPrompt = 'Hello, this is a connection test. Please respond with #Connection successful#.';
     const response = await aiService.callAI(settings.aiProvider, testPrompt, settings.apiKey, {
       model: settings.model,
-      maxTokens: 50,
-      temperature: 0.1,
+      maxTokens: settings.maxTokens,
+      temperature: settings.temperature,
     });
-    
+
     sendResponse({ success: true, response });
   } catch (error) {
     sendResponse({ error: error.message });
@@ -393,7 +394,7 @@ async function getSettings() {
   return {
     aiProvider: result.aiProvider || 'openai',
     apiKey: result.apiKey || '',
-    model: result.model || 'gpt-3.5-turbo',
+    model: result.model || 'gpt-5-nano-2025-08-07',
     maxTokens: result.maxTokens || 500,
     temperature: result.temperature || 0.7,
     autoAnalyze: result.autoAnalyze !== false,

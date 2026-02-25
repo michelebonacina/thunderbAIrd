@@ -62,7 +62,7 @@ class ComposePopup {
     const modelSelect = document.getElementById('ai-model');
 
     if (providerSelect) providerSelect.value = this.settings.aiProvider || 'openai';
-    if (modelSelect) modelSelect.value = this.settings.model || 'gpt-3.5-turbo';
+    if (modelSelect) modelSelect.value = this.settings.model || 'gpt-5-nano-2025-08-07';
 
     // Update API key
     const apiKeyInput = document.getElementById('api-key');
@@ -114,9 +114,9 @@ class ComposePopup {
         { value: 'neural-chat', text: 'Neural Chat' },
       ],
       openai: [
-        { value: 'gpt-3.5-turbo', text: 'GPT-3.5 Turbo' },
-        { value: 'gpt-4', text: 'GPT-4' },
-        { value: 'gpt-4-turbo', text: 'GPT-4 Turbo' },
+        { value: 'gpt-5-nano-2025-08-07', text: 'GPT-5 nano' },
+        { value: 'gpt-5-mini-2025-08-07', text: 'GPT-5 mini' },
+        { value: 'gpt-5.1-2025-11-13', text: 'GPT-5.1' },
       ],
       anthropic: [
         { value: 'claude-3-sonnet-20240229', text: 'Claude 3 Sonnet' },

@@ -7,7 +7,7 @@ class OptionsManager {
     this.defaultSettings = {
       aiProvider: 'openai',
       apiKey: '',
-      model: 'gpt-3.5-turbo',
+      model: 'gpt-5-nano-2025-08-07',
       maxTokens: 500,
       temperature: 0.7,
       language: 'auto',
@@ -162,18 +162,16 @@ class OptionsManager {
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       }
-      
+
       const data = await response.json();
-      return data.models.map(model => ({
+      return data.models.map((model) => ({
         value: model.name,
-        text: `${model.name} (${model.size || 'unknown size'})`
+        text: `${model.name} (${model.size || 'unknown size'})`,
       }));
     } catch (error) {
       console.warn('Failed to fetch Ollama models:', error);
       // Fallback to hardcoded models if API call fails
-      return [
-        { value: 'error', text: 'Error loading models' },
-      ];
+      return [{ value: 'error', text: 'Error loading models' }];
     }
   }
 
@@ -187,9 +185,9 @@ class OptionsManager {
     // Add provider-specific models
     const models = {
       openai: [
-        { value: 'gpt-3.5-turbo', text: 'GPT-3.5 Turbo' },
-        { value: 'gpt-4', text: 'GPT-4' },
-        { value: 'gpt-4-turbo', text: 'GPT-4 Turbo' },
+        { value: 'gpt-5-nano-2025-08-07', text: 'GPT-5 nano' },
+        { value: 'gpt-5-mini-2025-08-07', text: 'GPT-5 mini' },
+        { value: 'gpt-5.1-2025-11-13', text: 'GPT-5.1' },
       ],
       anthropic: [
         { value: 'claude-haiku-4-5-20251001', text: 'Claude Haiku 4.5' },
@@ -202,7 +200,7 @@ class OptionsManager {
     };
 
     let providerModels;
-    
+
     if (provider === 'ollama') {
       // Show loading state while fetching
       const loadingOption = document.createElement('option');
@@ -210,19 +208,17 @@ class OptionsManager {
       loadingOption.textContent = 'Loading models...';
       loadingOption.disabled = true;
       modelSelect.appendChild(loadingOption);
-      
+
       try {
         // Fetch models from Ollama API
         providerModels = await this.fetchOllamaModels();
-        
+
         // Clear loading option
         modelSelect.innerHTML = '';
       } catch (error) {
         console.warn('Failed to fetch Ollama models:', error);
         // Use fallback models
-        providerModels = [
-          { value: 'error', text: 'Error loading models' },
-        ];
+        providerModels = [{ value: 'error', text: 'Error loading models' }];
         // Clear loading option
         modelSelect.innerHTML = '';
       }

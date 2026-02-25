@@ -5,6 +5,7 @@ A powerful Mozilla Thunderbird Add-On that integrates AI support for email analy
 ## Features
 
 ### 📧 Email Analysis
+
 - **Sentiment Analysis**: Determine the emotional tone of emails (positive, negative, neutral)
 - **Urgency Detection**: Identify priority levels (low, medium, high)
 - **Topic Extraction**: Automatically identify key topics and subjects
@@ -12,6 +13,7 @@ A powerful Mozilla Thunderbird Add-On that integrates AI support for email analy
 - **Smart Summarization**: Get concise summaries of long email threads
 
 ### ✍️ Smart Composition
+
 - **AI-Powered Writing**: Generate professional email responses
 - **Tone Adjustment**: Modify email tone (formal, casual, friendly, etc.)
 - **Writing Improvement**: Enhance clarity, grammar, and style
@@ -19,12 +21,14 @@ A powerful Mozilla Thunderbird Add-On that integrates AI support for email analy
 - **Smart Suggestions**: Get context-aware suggestions while typing
 
 ### 🤖 AI Provider Support
+
 - **Ollama**: Run AI models locally (Llama 2, Mistral, CodeLlama, etc.)
-- **OpenAI**: GPT-3.5 Turbo, GPT-4, GPT-4 Turbo
+- **OpenAI**: GPT-5 nano, GPT-4, GPT-5.1
 - **Anthropic**: Claude 3 Sonnet, Claude 3 Opus
 - **Google AI**: Gemini Pro, Gemini Pro Vision
 
 ### ⚙️ Customization
+
 - **Model Selection**: Choose the AI model that fits your needs
 - **Token Limits**: Control response length and costs
 - **Temperature Settings**: Adjust creativity vs. determinism
@@ -34,6 +38,7 @@ A powerful Mozilla Thunderbird Add-On that integrates AI support for email analy
 ## Manifest V2 Compatibility
 
 This version uses Manifest V2 for compatibility with older Thunderbird versions:
+
 - **Thunderbird 78+**: Full compatibility
 - **Legacy Support**: Works with older Thunderbird versions
 - **Background Scripts**: Uses persistent background scripts
@@ -42,10 +47,12 @@ This version uses Manifest V2 for compatibility with older Thunderbird versions:
 ## Installation
 
 ### Prerequisites
+
 - Mozilla Thunderbird 78 or later
 - API key from your preferred AI provider (or Ollama for local AI)
 
 ### Steps
+
 1. Download the latest release from the [Releases](https://github.com/yourusername/thunderbird-ai-assistant/releases) page
 2. Open Thunderbird
 3. Go to **Tools** → **Add-ons and Themes**
@@ -54,6 +61,7 @@ This version uses Manifest V2 for compatibility with older Thunderbird versions:
 6. Restart Thunderbird
 
 ### Development Installation
+
 1. Clone this repository:
    ```bash
    git clone https://github.com/yourusername/thunderbird-ai-assistant.git
@@ -69,15 +77,18 @@ This version uses Manifest V2 for compatibility with older Thunderbird versions:
 ### 1. Get an API Key or Set Up Local AI
 
 #### Ollama (Local AI - Recommended for Privacy)
+
 Ollama allows you to run AI models locally on your machine, providing complete privacy and no API costs.
 
 ##### Installing Ollama
+
 1. Visit [Ollama.ai](https://ollama.ai/) and download the installer for your OS
 2. **Windows**: Run the installer and follow the prompts
 3. **macOS**: Run `brew install ollama` or use the installer
 4. **Linux**: Run `curl -fsSL https://ollama.ai/install.sh | sh`
 
 ##### Starting Ollama
+
 1. Start the Ollama service:
    ```bash
    ollama serve
@@ -85,7 +96,9 @@ Ollama allows you to run AI models locally on your machine, providing complete p
 2. The service runs on `http://localhost:11434` by default
 
 ##### Downloading Models
+
 Download the models you want to use:
+
 ```bash
 # Recommended models for email tasks
 ollama pull llama2           # General purpose, good balance
@@ -97,7 +110,9 @@ ollama pull starling-lm      # Good for instruction following
 ```
 
 ##### Verifying Ollama Installation
+
 Test that Ollama is working:
+
 ```bash
 # Check if service is running
 curl http://localhost:11434/api/tags
@@ -107,24 +122,28 @@ ollama run llama2 "Hello, how are you?"
 ```
 
 ##### Ollama System Requirements
-| Model | RAM Required | Disk Space |
-|-------|-------------|------------|
-| llama2 (7B) | 8GB | 4GB |
-| llama2:13b | 16GB | 8GB |
-| mistral | 8GB | 4GB |
-| codellama | 8GB | 4GB |
+
+| Model       | RAM Required | Disk Space |
+| ----------- | ------------ | ---------- |
+| llama2 (7B) | 8GB          | 4GB        |
+| llama2:13b  | 16GB         | 8GB        |
+| mistral     | 8GB          | 4GB        |
+| codellama   | 8GB          | 4GB        |
 
 #### OpenAI
+
 1. Visit [OpenAI Platform](https://platform.openai.com/api-keys)
 2. Create a new API key
 3. Copy the key for use in the extension
 
 #### Anthropic
+
 1. Visit [Anthropic Console](https://console.anthropic.com/)
 2. Generate an API key
 3. Copy the key for use in the extension
 
 #### Google AI
+
 1. Visit [Google AI Studio](https://makersuite.google.com/app/apikey)
 2. Create an API key
 3. Copy the key for use in the extension
@@ -146,6 +165,7 @@ ollama run llama2 "Hello, how are you?"
    - Enable/disable features as needed
 
 ### 3. Test the Connection
+
 - Click the **Test** button in the options page
 - Verify that the API connection is working
 - For Ollama, ensure the service is running before testing
@@ -154,6 +174,7 @@ ollama run llama2 "Hello, how are you?"
 ## Usage
 
 ### Analyzing Emails
+
 1. Open any email in Thunderbird
 2. Click the **AI Analysis** button in the message toolbar
 3. Choose from:
@@ -163,6 +184,7 @@ ollama run llama2 "Hello, how are you?"
    - **Generate Reply**: Create a suggested response
 
 ### Composing Emails
+
 1. Start a new email or reply
 2. Click the **AI Assistant** button in the compose toolbar
 3. Use quick actions:
@@ -172,7 +194,9 @@ ollama run llama2 "Hello, how are you?"
    - **Tone**: Adjust email tone
 
 ### Settings and Preferences
+
 Access the options page to:
+
 - Change AI providers and models
 - Adjust response parameters
 - Enable/disable features
@@ -182,18 +206,22 @@ Access the options page to:
 ## API Usage and Costs
 
 ### Ollama (Local)
+
 - **No API costs**: All processing is done locally
 - **Privacy**: Your data never leaves your machine
 - **Speed**: Depends on your hardware (GPU recommended)
 - **Resource Usage**: Monitor RAM and CPU usage
 
 ### Token Usage (Cloud Providers)
+
 The extension uses tokens based on:
+
 - Email content length
 - Response length settings
 - Model efficiency
 
 ### Cost Optimization
+
 - Use Ollama for unlimited free local processing
 - Set appropriate token limits for cloud providers
 - Use smaller models for simple tasks
@@ -201,6 +229,7 @@ The extension uses tokens based on:
 - Monitor usage in your AI provider dashboard
 
 ### Privacy
+
 - **Ollama**: Complete privacy - all processing is local
 - **Cloud Providers**: Email content is sent to your chosen AI provider
 - No data is stored on external servers (except by cloud providers)
@@ -210,6 +239,7 @@ The extension uses tokens based on:
 ## Development
 
 ### Project Structure (Manifest V2)
+
 ```
 thunderbird-ai-assistant/
 ├── manifest.json           # Extension manifest (Manifest V2)
@@ -231,18 +261,21 @@ thunderbird-ai-assistant/
 ```
 
 ### Manifest V2 Specific Features
+
 - **Background Scripts**: Uses `background.scripts` instead of service workers
 - **Traditional Permissions**: Standard `permissions` array
 - **Legacy Messaging**: Chrome extension messaging API
 - **Applications Block**: Thunderbird-specific configuration
 
 ### Building the Extension
+
 1. Make sure all files are in the same directory
 2. Create the required icon files (16px, 32px, 48px, 128px)
 3. Test with Thunderbird's developer tools
 4. Package as `.xpi` for distribution
 
 ### Contributing
+
 1. Fork the repository
 2. Create a feature branch
 3. Make your changes
@@ -254,12 +287,14 @@ thunderbird-ai-assistant/
 ### Common Issues
 
 #### Extension Not Loading
+
 - Ensure Thunderbird version 78+
 - Check manifest.json syntax for V2
 - Verify all required files are present
 - Check browser console for errors
 
 #### Ollama Connection Failed
+
 - Verify Ollama is running: `ollama serve`
 - Check the URL is correct (default: `http://localhost:11434`)
 - Ensure the selected model is downloaded: `ollama list`
@@ -267,37 +302,44 @@ thunderbird-ai-assistant/
 - Try accessing `http://localhost:11434/api/tags` in a browser
 
 #### Ollama Model Not Found
+
 - List available models: `ollama list`
 - Download the required model: `ollama pull <model-name>`
 - Restart the extension after downloading new models
 - Check for typos in the model name
 
 #### Ollama Slow Response
+
 - Consider using a smaller model (e.g., `mistral` instead of `llama2:13b`)
 - Ensure you have enough RAM available
 - Close other resource-intensive applications
 - Consider using a GPU for faster inference
 
 #### API Connection Failed (Cloud Providers)
+
 - Verify API key is correct
 - Check internet connection
 - Confirm API provider service is operational
 - Check token limits and billing
 
 #### Buttons Not Appearing
+
 - Restart Thunderbird after installation
 - Check if extension is enabled
 - Verify toolbar customization settings
 - Check content script injection
 
 #### Slow Response Times
+
 - Reduce token limits
 - Try faster AI models
 - Check network connectivity
 - Consider provider rate limits
 
 ### Debug Mode
+
 Enable debug mode in options to:
+
 - See detailed error messages
 - Monitor API calls
 - Track performance metrics
@@ -305,34 +347,36 @@ Enable debug mode in options to:
 
 ## Manifest V2 vs V3 Differences
 
-| Feature | Manifest V2 | Manifest V3 |
-|---------|-------------|-------------|
-| Background | `background.scripts` | `background.service_worker` |
-| Permissions | `permissions` array | `permissions` + `host_permissions` |
-| Messaging | Standard Chrome API | Chrome extension API v3 |
-| Resources | `web_accessible_resources` array | `web_accessible_resources` object |
-| Compatibility | Thunderbird 78+ | Thunderbird 115+ |
+| Feature       | Manifest V2                      | Manifest V3                        |
+| ------------- | -------------------------------- | ---------------------------------- |
+| Background    | `background.scripts`             | `background.service_worker`        |
+| Permissions   | `permissions` array              | `permissions` + `host_permissions` |
+| Messaging     | Standard Chrome API              | Chrome extension API v3            |
+| Resources     | `web_accessible_resources` array | `web_accessible_resources` object  |
+| Compatibility | Thunderbird 78+                  | Thunderbird 115+                   |
 
 ## AI Provider Comparison
 
-| Provider | Privacy | Cost | Speed | Quality | Offline |
-|----------|---------|------|-------|---------|---------|
-| Ollama | ⭐⭐⭐⭐⭐ | Free | Varies* | Good | ✅ |
-| OpenAI | ⭐⭐⭐ | Pay-per-use | Fast | Excellent | ❌ |
-| Anthropic | ⭐⭐⭐ | Pay-per-use | Fast | Excellent | ❌ |
-| Google AI | ⭐⭐⭐ | Pay-per-use | Fast | Very Good | ❌ |
+| Provider  | Privacy    | Cost        | Speed    | Quality   | Offline |
+| --------- | ---------- | ----------- | -------- | --------- | ------- |
+| Ollama    | ⭐⭐⭐⭐⭐ | Free        | Varies\* | Good      | ✅      |
+| OpenAI    | ⭐⭐⭐     | Pay-per-use | Fast     | Excellent | ❌      |
+| Anthropic | ⭐⭐⭐     | Pay-per-use | Fast     | Excellent | ❌      |
+| Google AI | ⭐⭐⭐     | Pay-per-use | Fast     | Very Good | ❌      |
 
-*Ollama speed depends on your hardware (GPU recommended for best performance)
+\*Ollama speed depends on your hardware (GPU recommended for best performance)
 
 ## Security Considerations
 
 ### API Key Protection
+
 - Never share your API keys
 - Use environment variables for development
 - Regularly rotate API keys
 - Monitor usage for unusual activity
 
 ### Data Privacy
+
 - Use Ollama for maximum privacy (all processing is local)
 - Review AI provider privacy policies for cloud services
 - Be cautious with sensitive information
@@ -341,6 +385,7 @@ Enable debug mode in options to:
 ## Changelog
 
 ### Version 1.0.0 (Manifest V2)
+
 - Initial Manifest V2 release
 - Support for Ollama, OpenAI, Anthropic, and Google AI
 - Email analysis and composition features
@@ -351,14 +396,17 @@ Enable debug mode in options to:
 ## Support
 
 ### Documentation
+
 - [GitHub Wiki](https://github.com/yourusername/thunderbird-ai-assistant/wiki)
 - [FAQ](https://github.com/yourusername/thunderbird-ai-assistant/discussions/categories/q-a)
 
 ### Community
+
 - [GitHub Discussions](https://github.com/yourusername/thunderbird-ai-assistant/discussions)
 - [Issues and Bug Reports](https://github.com/yourusername/thunderbird-ai-assistant/issues)
 
 ### Contact
+
 - Create an issue on GitHub for bugs
 - Use discussions for questions and suggestions
 - Check existing issues before creating new ones
