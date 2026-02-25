@@ -11,7 +11,7 @@ class AIService {
         }),
       },
       openai: {
-        url: 'https://api.openai.com/v1/chat/completions',
+        url: 'https://api.openai.com/v1/responses',
         headers: (apiKey) => ({
           Authorization: `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
@@ -35,7 +35,7 @@ class AIService {
     };
   }
 
-  async callAI(provider, prompt, apiKey, options = {}) {
+  async callAI(provider, apiKey, prompt, instructions, options = {}) {
     try {
       const config = this.providers[provider];
       if (!config) {
@@ -47,7 +47,7 @@ class AIService {
       if (provider === 'ollama') {
         requestBody = {
           model: options.model || 'llama2',
-          prompt: prompt,
+          prompt: instructions + '\n\n' + prompt,
           stream: false,
           options: {
             temperature: options.temperature || 0.7,
@@ -57,19 +57,19 @@ class AIService {
       } else if (provider === 'openai') {
         requestBody = {
           model: options.model || 'gpt-5-nano-2025-08-07',
-          messages: [{ role: 'user', content: prompt }],
-          max_completion_tokens: options.maxTokens || 500,
-          temperature: options.temperature || 0.7,
+          instructions,
+          input: prompt,
+          max_output_tokens: options.maxTokens || 500,
         };
       } else if (provider === 'anthropic') {
         requestBody = {
           model: options.model || 'claude-3-sonnet-20240229',
           max_tokens: options.maxTokens || 500,
-          messages: [{ role: 'user', content: prompt }],
+          messages: [{ role: 'user', content: instructions + '\n\n' + prompt }],
         };
       } else if (provider === 'google') {
         requestBody = {
-          contents: [{ parts: [{ text: prompt }] }],
+          contents: [{ parts: [{ text: instructions + '\n\n' + prompt }] }],
           generationConfig: {
             maxOutputTokens: options.maxTokens || 500,
             temperature: options.temperature || 0.7,
@@ -107,11 +107,30 @@ class AIService {
       if (provider === 'ollama') {
         responseText = data.response || '';
       } else if (provider === 'openai') {
-        responseText = data.choices[0]?.message?.content || '';
+        if (data.status === 'completed') {
+          responseText =
+            data.output?.find((item) => item.status === 'completed')?.content.find((item) => item.type === 'output_text')?.text ||
+            '## No response from OpenAI ##';
+        } else if (data.status === 'incomplete') {
+          const response = await fetch(`${url}/${data.id}`, {
+            method: 'GET',
+            headers: config.headers(apiKey),
+          });
+          if (response.ok) {
+            const data = await response.json();
+            responseText =
+              data.output?.find((item) => item.status === 'completed')?.content.find((item) => item.type === 'output_text')?.text ||
+              '## No response from OpenAI ##';
+          } else {
+            responseText = '## Incomplete response from OpenAI ##';
+          }
+        } else {
+          responseText = '## Error responding from OpenAI ##';
+        }
       } else if (provider === 'anthropic') {
-        responseText = data.content[0]?.text || '';
+        responseText = data.content[0]?.text || '## No response from Anthropic';
       } else if (provider === 'google') {
-        responseText = data.candidates[0]?.content?.parts[0]?.text || '';
+        responseText = data.candidates[0]?.content?.parts[0]?.text || '## No response from Google';
       }
 
       return responseText;
@@ -223,6 +242,11 @@ async function handleEmailAnalysis(message, sendResponse) {
     sendResponse({ error: 'API key not configured' });
     return;
   }
+  const analysisInstructions = `
+  Analyze this email and return a JSON object with the specified format. 
+  Answer only with the JSON object, no other text. 
+  Write JSON values using the same language as the email body.
+  `;
 
   const analysisPrompt = `
 Analyze this email for:
@@ -231,10 +255,11 @@ Analyze this email for:
 3. Key topics or action items
 4. Suggested response type
 
-Email content:
-From: ${message.email.from}
-Subject: ${message.email.subject}
-Body: ${message.email.body}
+<EmailContent>
+<From>${message.email.from}</From>
+<Subject>${message.email.subject}</Subject>
+<Body>${message.email.body}</Body>
+</EmailContent>
 
 Provide a concise analysis in JSON format:
 {
@@ -246,10 +271,10 @@ Provide a concise analysis in JSON format:
 }
 `;
 
-  const analysis = await aiService.callAI(settings.aiProvider, analysisPrompt, settings.apiKey, {
+  const analysis = await aiService.callAI(settings.aiProvider, settings.apiKey, analysisPrompt, analysisInstructions, {
     model: settings.model,
-    maxTokens: 300,
-    temperature: 0.3,
+    maxTokens: settings.maxTokens,
+    temperature: settings.temperature,
   });
 
   sendResponse({ analysis });
@@ -262,6 +287,11 @@ async function handleEmailSummarization(message, sendResponse) {
     sendResponse({ error: 'API key not configured' });
     return;
   }
+  const summarizationInstructions = `
+  Summarise this email and return a short description. 
+  Answer only with the description, no other text. 
+  Write the description using STRCTLY the same language as the email body.
+  `;
 
   const summarizationPrompt = `
     Summarise the following email in third person (referring to both sender and recipient) in no more than 50 words. 
@@ -269,14 +299,12 @@ async function handleEmailSummarization(message, sendResponse) {
     Focus only on key information and required actions. 
     If needed you can use bullets points to be more concise. 
     You have to STRICTLY use the same language used in the mail message. 
-    Mail message:
-    ##Message start##
+    <EmailBody>
     ${message.email.body}
-    ##Message endt##
-    Respond using the SAME language as the mail message.
+    </EmailBody>
   `;
 
-  const summarization = await aiService.callAI(settings.aiProvider, summarizationPrompt, settings.apiKey, {
+  const summarization = await aiService.callAI(settings.aiProvider, settings.apiKey, summarizationPrompt, summarizationInstructions, {
     model: settings.model,
     maxTokens: settings.maxTokens,
     temperature: settings.temperature,
@@ -292,6 +320,7 @@ async function handleResponseGeneration(message, sendResponse) {
     sendResponse({ error: 'API key not configured' });
     return;
   }
+  const responseInstructions = ``;
 
   const responsePrompt = `
 Generate a professional email response based on the original email and user's intent.
@@ -312,7 +341,7 @@ Generate a response that is:
 Response:
 `;
 
-  const response = await aiService.callAI(settings.aiProvider, responsePrompt, settings.apiKey, {
+  const response = await aiService.callAI(settings.aiProvider, settings.apiKey, responsePrompt, responseInstructions, {
     model: settings.model,
     maxTokens: settings.maxTokens,
     temperature: settings.temperature,
@@ -328,6 +357,7 @@ async function handleEmailCompletion(message, sendResponse) {
     sendResponse({ error: 'API key not configured' });
     return;
   }
+  const completionInstructions = ``;
 
   const completionPrompt = `
 Complete this email draft based on the partial content provided.
@@ -345,7 +375,7 @@ Complete the email in a natural, professional manner that:
 Completed email:
 `;
 
-  const completion = await aiService.callAI(settings.aiProvider, completionPrompt, settings.apiKey, {
+  const completion = await aiService.callAI(settings.aiProvider, settings.apiKey, completionPrompt, completionInstructions, {
     model: settings.model,
     maxTokens: settings.maxTokens,
     temperature: settings.temperature,
@@ -362,8 +392,9 @@ async function handleTestConnection(settings, sendResponse) {
   }
 
   try {
+    const testInstructions = ``;
     const testPrompt = 'Hello, this is a connection test. Please respond with #Connection successful#.';
-    const response = await aiService.callAI(settings.aiProvider, testPrompt, settings.apiKey, {
+    const response = await aiService.callAI(settings.aiProvider, settings.apiKey, testPrompt, testInstructions, {
       model: settings.model,
       maxTokens: settings.maxTokens,
       temperature: settings.temperature,
