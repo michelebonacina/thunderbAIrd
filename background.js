@@ -36,7 +36,6 @@ class AIService {
   }
 
   async callAI(provider, prompt, apiKey, options = {}) {
-    console.log(options);
     try {
       const config = this.providers[provider];
       if (!config) {
