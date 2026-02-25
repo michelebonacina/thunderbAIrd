@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "thunderbAIrd - Thunderbird AI Assistant",
-  "version": "1.0.0",
+  "version": "0.0.1",
   "description": "AI-powered email analysis and composition assistant for Thunderbird",
   "author": "Michele Bonacina",
   "homepage_url": "https://gitlab.com/michele.bonacina/thunderbaird",

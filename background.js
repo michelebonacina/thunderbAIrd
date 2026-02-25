@@ -103,37 +103,33 @@ class AIService {
       const data = await response.json();
 
       // Extract response text based on provider
-      let responseText;
+      let responseObject = {};
       if (provider === 'ollama') {
-        responseText = data.response || '';
+        responseObject.text = data.response || '';
       } else if (provider === 'openai') {
         if (data.status === 'completed') {
-          responseText =
+          responseObject.text =
             data.output?.find((item) => item.status === 'completed')?.content.find((item) => item.type === 'output_text')?.text ||
             '## No response from OpenAI ##';
         } else if (data.status === 'incomplete') {
-          const response = await fetch(`${url}/${data.id}`, {
-            method: 'GET',
-            headers: config.headers(apiKey),
-          });
-          if (response.ok) {
-            const data = await response.json();
-            responseText =
-              data.output?.find((item) => item.status === 'completed')?.content.find((item) => item.type === 'output_text')?.text ||
-              '## No response from OpenAI ##';
-          } else {
-            responseText = '## Incomplete response from OpenAI ##';
-          }
+          responseObject.text = '## Incomplete response from OpenAI ## Code: ' + data.incomplete_details?.reason || '-';
         } else {
-          responseText = '## Error responding from OpenAI ##';
+          responseObject.text = '## Error responding from OpenAI ##';
+        }
+        responseObject.inputTokens = data.usage?.input_tokens;
+        responseObject.reasoningTokens = data.usage?.output_tokens_details?.reasoning_tokens;
+        responseObject.outputTokens = data.usage?.output_tokens;
+        responseObject.totalTokens = data.usage?.total_tokens;
+        if (responseObject.outputTokens !== undefined && responseObject.reasoningTokens !== undefined) {
+          responseObject.outputTokens = responseObject.outputTokens - responseObject.reasoningTokens;
         }
       } else if (provider === 'anthropic') {
-        responseText = data.content[0]?.text || '## No response from Anthropic';
+        responseObject.text = data.content[0]?.text || '## No response from Anthropic';
       } else if (provider === 'google') {
-        responseText = data.candidates[0]?.content?.parts[0]?.text || '## No response from Google';
+        responseObject.text = data.candidates[0]?.content?.parts[0]?.text || '## No response from Google';
       }
 
-      return responseText;
+      return responseObject;
     } catch (error) {
       console.error('AI Service Error:', error);
       throw error;
@@ -277,7 +273,7 @@ Provide a concise analysis in JSON format:
     temperature: settings.temperature,
   });
 
-  sendResponse({ analysis });
+  sendResponse({ analysis: analysis.text });
 }
 
 // Email summarization handler
@@ -347,7 +343,7 @@ Response:
     temperature: settings.temperature,
   });
 
-  sendResponse({ response });
+  sendResponse({ response: response.text });
 }
 
 // Email completion handler
@@ -381,7 +377,7 @@ Completed email:
     temperature: settings.temperature,
   });
 
-  sendResponse({ completion });
+  sendResponse({ completion: completion.text });
 }
 
 // Connection test handler
@@ -400,7 +396,7 @@ async function handleTestConnection(settings, sendResponse) {
       temperature: settings.temperature,
     });
 
-    sendResponse({ success: true, response });
+    sendResponse({ success: true, response: response.text });
   } catch (error) {
     sendResponse({ error: error.message });
   }

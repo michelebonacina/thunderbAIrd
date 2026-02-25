@@ -272,8 +272,9 @@ class MessageAnalysisPopup {
     contentDiv.innerHTML = `
       <div class="analysis-item">
         <h4>Message Summary</h4>
-        <div class="summary-text">${summary}</div>
+        <div class="summary-text">${summary.text}</div>
       </div>
+      <h5>TOKENS Input: ${summary.inputTokens || '-'} | Reasoning: ${summary.reasoningTokens || '-'} | Output: ${summary.outputTokens || '-'} | Total: ${summary.totalTokens || '-'}</h5>
     `;
 
     resultsDiv.style.display = 'block';
