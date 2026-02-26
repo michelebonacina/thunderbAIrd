@@ -10,6 +10,9 @@ class MessageAnalysisPopup {
     this.init();
   }
 
+  /**
+   * Initialize the message analysis popup
+   */
   async init() {
     try {
       await this.loadSettings();
@@ -23,8 +26,12 @@ class MessageAnalysisPopup {
       console.error('Failed to initialize message analysis popup (V2):', error);
       this.showStatus('Initialization failed', 'error');
     }
-  }
+  } // init
 
+  /**
+   * Load stored data from browser storage
+   * Needed to restore previous analysis results reopening the popup on the same message
+   */
   async loadStoredData() {
     try {
       const result = await browser.storage.local.get(['popupAnalysisData']);
@@ -48,16 +55,24 @@ class MessageAnalysisPopup {
       console.error('Failed to load stored data:', error);
       this.storedData = {};
     }
-  }
+  } // loadStoredData
 
+  /**
+   * Save stored data to browser storage
+   * Needed to restore previous analysis results reopening the popup on the same message
+   */
   async saveStoredData() {
     try {
       await browser.storage.local.set({ popupAnalysisData: this.storedData });
     } catch (error) {
       console.error('Failed to save stored data:', error);
     }
-  }
+  } // saveStoredData
 
+  /**
+   * Reset stored data to default
+   * Needed to reset analysis results when opening the popup on a different message or by user request
+   */
   async resetStoredData() {
     this.storedData = {};
     await this.saveStoredData();
@@ -73,8 +88,11 @@ class MessageAnalysisPopup {
     if (replyText) replyText.value = '';
 
     this.showStatus('Analysis reset', 'info');
-  }
+  } // resetStoredData
 
+  /**
+   * Load settings from browser storage
+   */
   async loadSettings() {
     return new Promise((resolve) => {
       browser.runtime.sendMessage({ action: 'getSettings' }, (response) => {
@@ -82,8 +100,11 @@ class MessageAnalysisPopup {
         resolve();
       });
     });
-  }
+  } // loadSettings
 
+  /**
+   * Get current message information
+   */
   async getCurrentMessage() {
     try {
       const tabs = await browser.tabs.query({ active: true, currentWindow: true });
@@ -93,7 +114,8 @@ class MessageAnalysisPopup {
         });
         if (response && !response.error) {
           const newMessageId = response.message.id;
-
+          console.log('New message ID:', newMessageId);
+          console.log('Current message ID:', this.currentMessageId);
           // Check if email has changed
           if (this.currentMessageId && this.currentMessageId !== newMessageId) {
             // Email changed, reset stored data
@@ -108,8 +130,11 @@ class MessageAnalysisPopup {
     } catch (error) {
       console.error('Failed to get current message:', error);
     }
-  }
+  } // getCurrentMessage
 
+  /**
+   * Display message information in the UI
+   */
   displayMessageInfo() {
     if (!this.currentMessage) return;
     const fromElement = document.getElementById('message-from');
@@ -126,8 +151,11 @@ class MessageAnalysisPopup {
     if (fromElement) fromElement.textContent = fromMessage;
     if (subjectElement) subjectElement.textContent = subjectMessage;
     if (lengthElement) lengthElement.textContent = `${lengthMessage} characters`;
-  }
+  } // displayMessageInfo
 
+  /**
+   * Setup event listeners for UI elements
+   */
   setupEventListeners() {
     // Analysis buttons
     document.getElementById('analyze-sentiment')?.addEventListener('click', () => this.analyzeSentiment());
@@ -143,8 +171,11 @@ class MessageAnalysisPopup {
     document.getElementById('refresh-analysis')?.addEventListener('click', () => this.refreshAnalysis());
     document.getElementById('reset-analysis')?.addEventListener('click', () => this.resetAnalysis());
     document.getElementById('open-options')?.addEventListener('click', () => this.openOptions());
-  }
+  } // setupEventListeners
 
+  /**
+   * Update UI elements based on current state
+   */
   updateUI() {
     const statusIndicator = document.getElementById('connection-status');
     const statusDot = statusIndicator?.querySelector('.status-dot');
@@ -159,8 +190,11 @@ class MessageAnalysisPopup {
         statusText.textContent = 'Ready';
       }
     }
-  }
+  } // updateUI
 
+  /**
+   * Check connection to AI API
+   */
   async checkConnection() {
     const statusIndicator = document.getElementById('connection-status');
     const statusDot = statusIndicator?.querySelector('.status-dot');
@@ -191,8 +225,11 @@ class MessageAnalysisPopup {
       statusDot.className = 'status-dot error';
       statusText.textContent = 'Connection error';
     }
-  }
+  } // checkConnection
 
+  /**
+   * Analyze email sentiment
+   */
   async analyzeSentiment() {
     if (!this.currentMessage) {
       this.showStatus('No message to analyze', 'error');
@@ -216,8 +253,11 @@ class MessageAnalysisPopup {
     } catch (error) {
       this.showStatus(`Analysis failed: ${error.message}`, 'error');
     }
-  }
+  } // analyzeSentiment
 
+  /**
+   * Summarize email
+   */
   async summarizeMessage() {
     if (!this.currentMessage) {
       this.showStatus('No message to summarize', 'error');
@@ -240,8 +280,11 @@ class MessageAnalysisPopup {
     } catch (error) {
       this.showStatus(`Summarization failed: ${error.message}`, 'error');
     }
-  }
+  } // summarizeMessage
 
+  /**
+   * Extract tasks from email
+   */
   async extractTasks() {
     if (!this.currentMessage) {
       this.showStatus('No message to analyze', 'error');
@@ -266,8 +309,11 @@ class MessageAnalysisPopup {
     } catch (error) {
       this.showStatus(`Task extraction failed: ${error.message}`, 'error');
     }
-  }
+  } // extractTasks
 
+  /**
+   * Generate reply to email
+   */
   async generateReply() {
     if (!this.currentMessage) {
       this.showStatus('No message to reply to', 'error');
@@ -292,8 +338,11 @@ class MessageAnalysisPopup {
     } catch (error) {
       this.showStatus(`Reply generation failed: ${error.message}`, 'error');
     }
-  }
+  } // generateReply
 
+  /**
+   * Display analysis results
+   */
   displayAnalysis(analysis) {
     try {
       const analysisData = typeof analysis === 'string' ? JSON.parse(analysis) : analysis;
@@ -330,8 +379,11 @@ class MessageAnalysisPopup {
       console.error('Error displaying analysis:', error);
       this.showStatus('Error displaying analysis', 'error');
     }
-  }
+  } // displayAnalysis
 
+  /**
+   * Display summary results
+   */
   displaySummary(summary) {
     // Store the summary
     this.storedData = this.storedData || {};
@@ -350,8 +402,11 @@ class MessageAnalysisPopup {
     `;
 
     resultsDiv.style.display = 'block';
-  }
+  } // displaySummary
 
+  /**
+   * Display tasks results
+   */
   displayTasks(tasks) {
     // Store the tasks
     this.storedData = this.storedData || {};
@@ -369,8 +424,11 @@ class MessageAnalysisPopup {
     `;
 
     resultsDiv.style.display = 'block';
-  }
+  } // displayTasks
 
+  /**
+   * Display reply results
+   */
   displayReply(reply) {
     // Store the reply
     this.storedData = this.storedData || {};
@@ -385,8 +443,11 @@ class MessageAnalysisPopup {
     }
 
     replySection.style.display = 'block';
-  }
+  } // displayReply
 
+  /**
+   * Copy reply to clipboard
+   */
   async copyReply() {
     const replyText = document.getElementById('reply-text');
     if (replyText && replyText.value) {
@@ -397,8 +458,11 @@ class MessageAnalysisPopup {
         this.showStatus('Failed to copy reply', 'error');
       }
     }
-  }
+  } // copyReply
 
+  /**
+   * Use reply to compose a new message
+   */
   async useReply() {
     const replyText = document.getElementById('reply-text');
     if (replyText && replyText.value && this.currentMessage) {
@@ -423,21 +487,33 @@ class MessageAnalysisPopup {
         this.showStatus('Reply copied to clipboard (manual compose required)', 'info');
       }
     }
-  }
+  } // useReply
 
+  /**
+   * Refresh analysis
+   */
   async refreshAnalysis() {
     await this.getCurrentMessage();
     this.showStatus('Message info refreshed', 'success');
-  }
+  } // refreshAnalysis
 
+  /**
+   * Reset analysis
+   */
   async resetAnalysis() {
     await this.resetStoredData();
   }
 
+  /**
+   * Open options page
+   */
   openOptions() {
     browser.runtime.openOptionsPage();
   }
 
+  /**
+   * Show status message
+   */
   showStatus(message, type = 'info') {
     const statusDiv = document.getElementById('analysis-status');
     if (statusDiv) {
