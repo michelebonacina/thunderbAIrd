@@ -5,6 +5,7 @@ class MessageAnalysisPopup {
   constructor() {
     this.settings = {};
     this.currentMessage = null;
+    this.currentMessageId = null;
     this.isInitialized = false;
     this.init();
   }
@@ -12,6 +13,7 @@ class MessageAnalysisPopup {
   async init() {
     try {
       await this.loadSettings();
+      await this.loadStoredData();
       await this.getCurrentMessage();
       this.setupEventListeners();
       this.updateUI();
@@ -21,6 +23,56 @@ class MessageAnalysisPopup {
       console.error('Failed to initialize message analysis popup (V2):', error);
       this.showStatus('Initialization failed', 'error');
     }
+  }
+
+  async loadStoredData() {
+    try {
+      const result = await browser.storage.local.get(['popupAnalysisData']);
+      if (result.popupAnalysisData) {
+        this.storedData = result.popupAnalysisData;
+        // Restore previous content if it exists
+        if (this.storedData.analysis) {
+          this.displayAnalysis(this.storedData.analysis);
+        }
+        if (this.storedData.summary) {
+          this.displaySummary(this.storedData.summary);
+        }
+        if (this.storedData.tasks) {
+          this.displayTasks(this.storedData.tasks);
+        }
+        if (this.storedData.reply) {
+          this.displayReply(this.storedData.reply);
+        }
+      }
+    } catch (error) {
+      console.error('Failed to load stored data:', error);
+      this.storedData = {};
+    }
+  }
+
+  async saveStoredData() {
+    try {
+      await browser.storage.local.set({ popupAnalysisData: this.storedData });
+    } catch (error) {
+      console.error('Failed to save stored data:', error);
+    }
+  }
+
+  async resetStoredData() {
+    this.storedData = {};
+    await this.saveStoredData();
+    // Clear UI
+    const resultsDiv = document.getElementById('analysis-results');
+    const contentDiv = document.getElementById('analysis-content');
+    const replySection = document.getElementById('reply-section');
+    const replyText = document.getElementById('reply-text');
+
+    if (contentDiv) contentDiv.innerHTML = '';
+    if (resultsDiv) resultsDiv.style.display = 'none';
+    if (replySection) replySection.style.display = 'none';
+    if (replyText) replyText.value = '';
+
+    this.showStatus('Analysis reset', 'info');
   }
 
   async loadSettings() {
@@ -40,7 +92,16 @@ class MessageAnalysisPopup {
           action: 'getMessageInfo',
         });
         if (response && !response.error) {
+          const newMessageId = response.message.id;
+
+          // Check if email has changed
+          if (this.currentMessageId && this.currentMessageId !== newMessageId) {
+            // Email changed, reset stored data
+            await this.resetStoredData();
+          }
+
           this.currentMessage = response.message;
+          this.currentMessageId = newMessageId;
           this.displayMessageInfo();
         }
       }
@@ -80,6 +141,7 @@ class MessageAnalysisPopup {
 
     // Footer actions
     document.getElementById('refresh-analysis')?.addEventListener('click', () => this.refreshAnalysis());
+    document.getElementById('reset-analysis')?.addEventListener('click', () => this.resetAnalysis());
     document.getElementById('open-options')?.addEventListener('click', () => this.openOptions());
   }
 
@@ -236,6 +298,11 @@ class MessageAnalysisPopup {
     try {
       const analysisData = typeof analysis === 'string' ? JSON.parse(analysis) : analysis;
 
+      // Store the analysis
+      this.storedData = this.storedData || {};
+      this.storedData.analysis = analysisData;
+      this.saveStoredData();
+
       const resultsDiv = document.getElementById('analysis-results');
       const contentDiv = document.getElementById('analysis-content');
 
@@ -266,6 +333,11 @@ class MessageAnalysisPopup {
   }
 
   displaySummary(summary) {
+    // Store the summary
+    this.storedData = this.storedData || {};
+    this.storedData.summary = summary;
+    this.saveStoredData();
+
     const resultsDiv = document.getElementById('analysis-results');
     const contentDiv = document.getElementById('analysis-content');
 
@@ -281,6 +353,11 @@ class MessageAnalysisPopup {
   }
 
   displayTasks(tasks) {
+    // Store the tasks
+    this.storedData = this.storedData || {};
+    this.storedData.tasks = tasks;
+    this.saveStoredData();
+
     const resultsDiv = document.getElementById('analysis-results');
     const contentDiv = document.getElementById('analysis-content');
 
@@ -295,6 +372,11 @@ class MessageAnalysisPopup {
   }
 
   displayReply(reply) {
+    // Store the reply
+    this.storedData = this.storedData || {};
+    this.storedData.reply = reply;
+    this.saveStoredData();
+
     const replySection = document.getElementById('reply-section');
     const replyText = document.getElementById('reply-text');
 
@@ -346,6 +428,10 @@ class MessageAnalysisPopup {
   async refreshAnalysis() {
     await this.getCurrentMessage();
     this.showStatus('Message info refreshed', 'success');
+  }
+
+  async resetAnalysis() {
+    await this.resetStoredData();
   }
 
   openOptions() {
