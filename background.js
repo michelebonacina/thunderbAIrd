@@ -483,16 +483,36 @@ async function handleUpdateSettings(newSettings, sendResponse) {
 
 // Utility function to get settings
 async function getSettings() {
-  const result = await browser.storage.sync.get(['aiProvider', 'apiKey', 'model', 'maxTokens', 'temperature', 'autoAnalyze', 'smartCompose']);
+  const result = await browser.storage.sync.get([
+    'aiProvider',
+    'apiKey',
+    'customUrl',
+    'model',
+    'maxTokens',
+    'temperature',
+    'language',
+    'autoAnalyze',
+    'smartCompose',
+    'autoReply',
+    'taskExtraction',
+    'sentimentAnalysis',
+    'debugMode',
+  ]);
 
   return {
     aiProvider: result.aiProvider || 'openai',
     apiKey: result.apiKey || '',
+    customUrl: result.customUrl || '',
     model: result.model || 'gpt-5-nano-2025-08-07',
     maxTokens: result.maxTokens || 500,
     temperature: result.temperature || 0.7,
+    language: result.language || 'auto',
     autoAnalyze: result.autoAnalyze !== false,
     smartCompose: result.smartCompose !== false,
+    autoReply: result.autoReply || false,
+    taskExtraction: result.taskExtraction !== false,
+    sentimentAnalysis: result.sentimentAnalysis !== false,
+    debugMode: result.debugMode || false,
   };
 }
 
