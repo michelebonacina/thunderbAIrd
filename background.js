@@ -5,14 +5,16 @@ class AIService {
   constructor() {
     this.providers = {
       ollama: {
-        url: 'http://localhost:11434/api/generate',
+        baseUrl: 'http://localhost:11434',
+        apiPath: '/api/generate',
         manualUrl: true,
         headers: (apiKey) => ({
           'Content-Type': 'application/json',
         }),
       },
       openai: {
-        url: 'https://api.openai.com/v1/responses',
+        baseUrl: 'https://api.openai.com',
+        apiPath: '/v1/responses',
         manualUrl: false,
         headers: (apiKey) => ({
           Authorization: `Bearer ${apiKey}`,
@@ -20,7 +22,8 @@ class AIService {
         }),
       },
       anthropic: {
-        url: 'https://api.anthropic.com/v1/messages',
+        baseUrl: 'https://api.anthropic.com',
+        apiPath: '/v1/messages',
         manualUrl: false,
         headers: (apiKey) => ({
           'x-api-key': apiKey,
@@ -30,7 +33,8 @@ class AIService {
         }),
       },
       google: {
-        url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent',
+        baseUrl: 'https://generativelanguage.googleapis.com',
+        apiPath: '/v1beta/models/gemini-pro:generateContent',
         manualUrl: false,
         headers: (apiKey) => ({
           'Content-Type': 'application/json',
@@ -58,7 +62,7 @@ class AIService {
 
     if (provider === 'ollama') {
       try {
-        const baseUrl = customUrl || 'http://localhost:11434';
+        const baseUrl = customUrl || this.providers.ollama.baseUrl;
         const url = baseUrl.replace(/\/$/, '') + '/api/tags';
         const response = await fetch(url);
         if (!response.ok) {
@@ -120,8 +124,9 @@ class AIService {
         };
       }
 
-      const baseUrl = options.customUrl && config.manualUrl ? options.customUrl : config.url;
-      const url = provider === 'google' ? `${baseUrl}?key=${apiKey}` : baseUrl;
+      const baseUrl = options.customUrl && config.manualUrl ? options.customUrl : config.baseUrl;
+      const apiPath = config.apiPath;
+      const url = provider === 'google' ? `${baseUrl}${apiPath}?key=${apiKey}` : `${baseUrl}${apiPath}`;
       const response = await fetch(url, {
         method: 'POST',
         headers: config.headers(apiKey),

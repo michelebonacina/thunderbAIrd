@@ -21,7 +21,7 @@ class OptionsManager {
     };
     this.providersWithManualUrl = ['ollama'];
     this.providerUrls = {
-      ollama: 'http://localhost:11434/api/generate',
+      ollama: 'http://localhost:11434',
     };
     this.init();
   }
