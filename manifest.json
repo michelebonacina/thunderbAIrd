@@ -12,6 +12,7 @@
     "compose",
     "messagesRead",
     "messagesModify",
+    "<all_urls>",
     "http://localhost:11434/*",
     "https://api.openai.com/*",
     "https://api.anthropic.com/*",
