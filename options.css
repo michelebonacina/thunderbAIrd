@@ -122,6 +122,20 @@ body {
   text-decoration: underline;
 }
 
+/* custom URL Input */
+.url-input-container {
+  display: flex;
+  gap: 8px;
+}
+
+.url-input-container .form-control {
+  flex: 1;
+}
+
+.url-input-container .btn {
+  flex-shrink: 0;
+}
+
 /* API Key Input */
 .key-input-container {
   display: flex;

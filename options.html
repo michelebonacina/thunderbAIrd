@@ -31,7 +31,10 @@
 
           <div id="custom-url-group" class="form-group" style="display: none">
             <label for="custom-url-input">Custom URL</label>
-            <input type="text" id="custom-url-input" class="form-control" placeholder="Enter custom API URL" />
+            <div class="url-input-container">
+              <input type="text" id="custom-url-input" class="form-control" placeholder="Enter custom API URL" />
+              <button type="button" id="reload-models" class="btn btn-primary">Fetch Models</button>
+            </div>
             <small class="form-help">Override the default Base API endpoint URL</small>
           </div>
 

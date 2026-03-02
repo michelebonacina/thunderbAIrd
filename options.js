@@ -54,6 +54,7 @@ class OptionsManager {
 
     // Custom URL
     document.getElementById('custom-url-input')?.addEventListener('input', (e) => this.updateCustomUrl(e.target.value));
+    document.getElementById('reload-models')?.addEventListener('click', () => this.reloadModels());
 
     // API key
     document.getElementById('api-key-input')?.addEventListener('input', (e) => this.updateApiKey(e.target.value));
@@ -273,6 +274,62 @@ class OptionsManager {
       if (show && customUrlInput && !this.settings.customUrl) {
         customUrlInput.value = this.providerUrls[provider] || '';
         this.settings.customUrl = customUrlInput.value;
+      }
+    }
+  }
+
+  async reloadModels() {
+    const provider = this.settings.aiProvider;
+    if (!this.providersWithManualUrl.includes(provider)) {
+      return;
+    }
+
+    const modelSelect = document.getElementById('model-select');
+    const reloadButton = document.getElementById('reload-models');
+    if (!modelSelect) return;
+
+    if (reloadButton) {
+      reloadButton.disabled = true;
+      reloadButton.textContent = '...';
+    }
+
+    try {
+      const response = await browser.runtime.sendMessage({
+        action: 'getAIModels',
+        provider: provider,
+        apiKey: this.settings.apiKey,
+        customUrl: this.settings.customUrl,
+      });
+
+      if (response.error) {
+        throw new Error(response.error);
+      }
+
+      const models = response.models;
+      modelSelect.innerHTML = '';
+      models.forEach((model) => {
+        const option = document.createElement('option');
+        option.value = model.value;
+        option.textContent = model.text;
+        option.setAttribute('data-provider', provider);
+        modelSelect.appendChild(option);
+      });
+
+      if (models.length > 0) {
+        modelSelect.value = models[0].value;
+        this.settings.model = models[0].value;
+      }
+    } catch (error) {
+      console.warn('Failed to reload models:', error);
+      const errorOption = document.createElement('option');
+      errorOption.value = 'error';
+      errorOption.textContent = 'Error loading models';
+      modelSelect.innerHTML = '';
+      modelSelect.appendChild(errorOption);
+    } finally {
+      if (reloadButton) {
+        reloadButton.disabled = false;
+        reloadButton.textContent = 'Fetch Models';
       }
     }
   }
