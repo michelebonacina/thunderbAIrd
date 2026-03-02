@@ -39,6 +39,45 @@ class AIService {
     };
   }
 
+  async getAIModels(provider, customUrl) {
+    const models = {
+      openai: [
+        { value: 'gpt-5-nano-2025-08-07', text: 'GPT-5 nano' },
+        { value: 'gpt-5-mini-2025-08-07', text: 'GPT-5 mini' },
+        { value: 'gpt-5.1-2025-11-13', text: 'GPT-5.1' },
+      ],
+      anthropic: [
+        { value: 'claude-haiku-4-5-20251001', text: 'Claude Haiku 4.5' },
+        { value: 'claude-sonnet-4-6', text: 'Claude Sonnet 4.6' },
+      ],
+      google: [
+        { value: 'gemini-pro', text: 'Gemini Pro' },
+        { value: 'gemini-pro-vision', text: 'Gemini Pro Vision' },
+      ],
+    };
+
+    if (provider === 'ollama') {
+      try {
+        const baseUrl = customUrl || 'http://localhost:11434';
+        const url = baseUrl.replace(/\/$/, '') + '/api/tags';
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        const data = await response.json();
+        return data.models.map((model) => ({
+          value: model.name,
+          text: `${model.name} (${model.size || 'unknown size'})`,
+        }));
+      } catch (error) {
+        console.warn('Failed to fetch Ollama models:', error);
+        return [{ value: 'error', text: 'Error loading models' }];
+      }
+    }
+
+    return models[provider] || models.openai;
+  }
+
   async callAI(provider, apiKey, prompt, instructions, options = {}) {
     try {
       const config = this.providers[provider];
@@ -196,6 +235,10 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
         case 'testConnection':
           await handleTestConnection(message.settings, sendResponse);
+          break;
+
+        case 'getAIModels':
+          await handleGetAIModels(message.provider, message.apiKey, message.customUrl, sendResponse);
           break;
 
         default:
@@ -407,6 +450,16 @@ async function handleTestConnection(settings, sendResponse) {
     });
 
     sendResponse({ success: true, response: response.text });
+  } catch (error) {
+    sendResponse({ error: error.message });
+  }
+}
+
+// Get AI models handler
+async function handleGetAIModels(provider, apiKey, customUrl, sendResponse) {
+  try {
+    const models = await aiService.getAIModels(provider, customUrl);
+    sendResponse({ models });
   } catch (error) {
     sendResponse({ error: error.message });
   }

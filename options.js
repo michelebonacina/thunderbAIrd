@@ -171,25 +171,6 @@ class OptionsManager {
     });
   }
 
-  async fetchOllamaModels() {
-    try {
-      const response = await fetch('http://localhost:11434/api/tags');
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-      }
-
-      const data = await response.json();
-      return data.models.map((model) => ({
-        value: model.name,
-        text: `${model.name} (${model.size || 'unknown size'})`,
-      }));
-    } catch (error) {
-      console.warn('Failed to fetch Ollama models:', error);
-      // Fallback to hardcoded models if API call fails
-      return [{ value: 'error', text: 'Error loading models' }];
-    }
-  }
-
   async updateModelOptions(provider) {
     const modelSelect = document.getElementById('model-select');
     if (!modelSelect) return;
@@ -225,16 +206,22 @@ class OptionsManager {
       modelSelect.appendChild(loadingOption);
 
       try {
-        // Fetch models from Ollama API
-        providerModels = await this.fetchOllamaModels();
+        const response = await browser.runtime.sendMessage({
+          action: 'getAIModels',
+          provider: provider,
+          apiKey: this.settings.apiKey,
+          customUrl: this.settings.customUrl,
+        });
 
-        // Clear loading option
+        if (response.error) {
+          throw new Error(response.error);
+        }
+
+        providerModels = response.models;
         modelSelect.innerHTML = '';
       } catch (error) {
         console.warn('Failed to fetch Ollama models:', error);
-        // Use fallback models
         providerModels = [{ value: 'error', text: 'Error loading models' }];
-        // Clear loading option
         modelSelect.innerHTML = '';
       }
     } else {
