@@ -7,6 +7,7 @@ class OptionsManager {
     this.defaultSettings = {
       aiProvider: 'openai',
       apiKey: '',
+      customUrl: '',
       model: 'gpt-5-nano-2025-08-07',
       maxTokens: 500,
       temperature: 0.7,
@@ -17,6 +18,10 @@ class OptionsManager {
       taskExtraction: true,
       sentimentAnalysis: true,
       debugMode: false,
+    };
+    this.providersWithManualUrl = ['ollama'];
+    this.providerUrls = {
+      ollama: 'http://localhost:11434/api/generate',
     };
     this.init();
   }
@@ -46,6 +51,9 @@ class OptionsManager {
     // Provider and model
     document.getElementById('provider-select')?.addEventListener('change', (e) => this.updateProvider(e.target.value));
     document.getElementById('model-select')?.addEventListener('change', (e) => this.updateModel(e.target.value));
+
+    // Custom URL
+    document.getElementById('custom-url-input')?.addEventListener('input', (e) => this.updateCustomUrl(e.target.value));
 
     // API key
     document.getElementById('api-key-input')?.addEventListener('input', (e) => this.updateApiKey(e.target.value));
@@ -115,6 +123,13 @@ class OptionsManager {
     if (apiKeyInput) {
       apiKeyInput.value = this.settings.apiKey || '';
     }
+
+    // Update custom URL
+    const customUrlInput = document.getElementById('custom-url-input');
+    if (customUrlInput) {
+      customUrlInput.value = this.settings.customUrl || '';
+    }
+    this.updateCustomUrlVisibility(this.settings.aiProvider);
 
     // Update range sliders
     const maxTokensSlider = document.getElementById('max-tokens-slider');
@@ -246,6 +261,7 @@ class OptionsManager {
 
   async updateProvider(provider) {
     this.settings.aiProvider = provider;
+    this.updateCustomUrlVisibility(provider);
     await this.updateModelOptions(provider);
   }
 
@@ -255,6 +271,23 @@ class OptionsManager {
 
   updateApiKey(apiKey) {
     this.settings.apiKey = apiKey;
+  }
+
+  updateCustomUrl(url) {
+    this.settings.customUrl = url;
+  }
+
+  updateCustomUrlVisibility(provider) {
+    const customUrlGroup = document.getElementById('custom-url-group');
+    const customUrlInput = document.getElementById('custom-url-input');
+    if (customUrlGroup) {
+      const show = this.providersWithManualUrl.includes(provider);
+      customUrlGroup.style.display = show ? 'block' : 'none';
+      if (show && customUrlInput && !this.settings.customUrl) {
+        customUrlInput.value = this.providerUrls[provider] || '';
+        this.settings.customUrl = customUrlInput.value;
+      }
+    }
   }
 
   updateMaxTokens(value) {

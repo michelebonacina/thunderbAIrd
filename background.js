@@ -6,12 +6,14 @@ class AIService {
     this.providers = {
       ollama: {
         url: 'http://localhost:11434/api/generate',
+        manualUrl: true,
         headers: (apiKey) => ({
           'Content-Type': 'application/json',
         }),
       },
       openai: {
         url: 'https://api.openai.com/v1/responses',
+        manualUrl: false,
         headers: (apiKey) => ({
           Authorization: `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
@@ -19,6 +21,7 @@ class AIService {
       },
       anthropic: {
         url: 'https://api.anthropic.com/v1/messages',
+        manualUrl: false,
         headers: (apiKey) => ({
           'x-api-key': apiKey,
           'Content-Type': 'application/json',
@@ -28,6 +31,7 @@ class AIService {
       },
       google: {
         url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent',
+        manualUrl: false,
         headers: (apiKey) => ({
           'Content-Type': 'application/json',
         }),
@@ -77,7 +81,8 @@ class AIService {
         };
       }
 
-      const url = provider === 'google' ? `${config.url}?key=${apiKey}` : config.url;
+      const baseUrl = options.customUrl && config.manualUrl ? options.customUrl : config.url;
+      const url = provider === 'google' ? `${baseUrl}?key=${apiKey}` : baseUrl;
       const response = await fetch(url, {
         method: 'POST',
         headers: config.headers(apiKey),
@@ -271,6 +276,7 @@ Provide a concise analysis in JSON format:
     model: settings.model,
     maxTokens: settings.maxTokens,
     temperature: settings.temperature,
+    customUrl: settings.customUrl,
   });
 
   sendResponse({ analysis: analysis.text });
@@ -304,6 +310,7 @@ async function handleEmailSummarization(message, sendResponse) {
     model: settings.model,
     maxTokens: settings.maxTokens,
     temperature: settings.temperature,
+    customUrl: settings.customUrl,
   });
 
   sendResponse({ summarization });
@@ -341,6 +348,7 @@ Response:
     model: settings.model,
     maxTokens: settings.maxTokens,
     temperature: settings.temperature,
+    customUrl: settings.customUrl,
   });
 
   sendResponse({ response: response.text });
@@ -375,6 +383,7 @@ Completed email:
     model: settings.model,
     maxTokens: settings.maxTokens,
     temperature: settings.temperature,
+    customUrl: settings.customUrl,
   });
 
   sendResponse({ completion: completion.text });
@@ -394,6 +403,7 @@ async function handleTestConnection(settings, sendResponse) {
       model: settings.model,
       maxTokens: settings.maxTokens,
       temperature: settings.temperature,
+      customUrl: settings.customUrl,
     });
 
     sendResponse({ success: true, response: response.text });
