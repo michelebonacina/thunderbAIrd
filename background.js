@@ -46,6 +46,10 @@ class AIService {
     this.lastTestedSettings = null;
   }
 
+  /**
+   * Gets the current connection status.
+   * @returns connection status
+   */
   getConnectionStatus() {
     return {
       status: this.connectionStatus,
@@ -53,12 +57,15 @@ class AIService {
     };
   }
 
+  /**
+   * Tests the connection to the AI provider
+   * @param {*} settings connection settings
+   * @returns connection test result
+   */
   async testConnection(settings) {
     const settingsKey = this._getSettingsKey(settings);
 
-    if (this.connectionStatus !== 'unknown' && 
-        this.connectionStatus !== 'testing' && 
-        this.lastTestedSettings === settingsKey) {
+    if (this.connectionStatus !== 'unknown' && this.connectionStatus !== 'testing' && this.lastTestedSettings === settingsKey) {
       return this.connectionTestResult;
     }
 
@@ -95,6 +102,9 @@ class AIService {
     return `${settings.aiProvider}:${settings.model}:${settings.customUrl || ''}`;
   }
 
+  /**
+   * Resets the connection status
+   */
   resetConnectionStatus() {
     this.connectionStatus = 'unknown';
     this.connectionTestResult = null;
@@ -102,8 +112,8 @@ class AIService {
   }
 
   /**
-   *
-   * @returns
+   * Returns the list of the AI providers
+   * @returns provider list
    */
   getProviders() {
     return Object.keys(this.providers).map((key) => ({
@@ -555,14 +565,14 @@ async function handleGetSettings(sendResponse) {
 
 async function handleUpdateSettings(newSettings, sendResponse) {
   await browser.storage.sync.set(newSettings);
-  
+
   const connectionSettings = ['aiProvider', 'apiKey', 'model', 'customUrl'];
-  const shouldResetConnection = connectionSettings.some(key => key in newSettings);
-  
+  const shouldResetConnection = connectionSettings.some((key) => key in newSettings);
+
   if (shouldResetConnection) {
     aiService.resetConnectionStatus();
   }
-  
+
   sendResponse({ success: true });
 }
 
