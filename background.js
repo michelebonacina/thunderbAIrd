@@ -41,6 +41,64 @@ class AIService {
         }),
       },
     };
+    this.connectionStatus = 'unknown';
+    this.connectionTestResult = null;
+    this.lastTestedSettings = null;
+  }
+
+  getConnectionStatus() {
+    return {
+      status: this.connectionStatus,
+      result: this.connectionTestResult,
+    };
+  }
+
+  async testConnection(settings) {
+    const settingsKey = this._getSettingsKey(settings);
+
+    if (this.connectionStatus !== 'unknown' && 
+        this.connectionStatus !== 'testing' && 
+        this.lastTestedSettings === settingsKey) {
+      return this.connectionTestResult;
+    }
+
+    this.connectionStatus = 'testing';
+    this.lastTestedSettings = settingsKey;
+
+    if (!settings.apiKey) {
+      this.connectionStatus = 'failed';
+      this.connectionTestResult = { error: 'API key not provided' };
+      return this.connectionTestResult;
+    }
+
+    try {
+      const testInstructions = '';
+      const testPrompt = 'Hello, this is a connection test. Please respond with #Connection successful#.';
+      const response = await this.callAI(settings.aiProvider, settings.apiKey, testPrompt, testInstructions, {
+        model: settings.model,
+        maxTokens: settings.maxTokens,
+        temperature: settings.temperature,
+        customUrl: settings.customUrl,
+      });
+
+      this.connectionStatus = 'connected';
+      this.connectionTestResult = { success: true, response: response.text };
+    } catch (error) {
+      this.connectionStatus = 'failed';
+      this.connectionTestResult = { error: error.message };
+    }
+
+    return this.connectionTestResult;
+  }
+
+  _getSettingsKey(settings) {
+    return `${settings.aiProvider}:${settings.model}:${settings.customUrl || ''}`;
+  }
+
+  resetConnectionStatus() {
+    this.connectionStatus = 'unknown';
+    this.connectionTestResult = null;
+    this.lastTestedSettings = null;
   }
 
   /**
@@ -465,25 +523,8 @@ Completed email:
 
 // Connection test handler
 async function handleTestConnection(settings, sendResponse) {
-  if (!settings.apiKey) {
-    sendResponse({ error: 'API key not provided' });
-    return;
-  }
-
-  try {
-    const testInstructions = ``;
-    const testPrompt = 'Hello, this is a connection test. Please respond with #Connection successful#.';
-    const response = await aiService.callAI(settings.aiProvider, settings.apiKey, testPrompt, testInstructions, {
-      model: settings.model,
-      maxTokens: settings.maxTokens,
-      temperature: settings.temperature,
-      customUrl: settings.customUrl,
-    });
-
-    sendResponse({ success: true, response: response.text });
-  } catch (error) {
-    sendResponse({ error: error.message });
-  }
+  const result = await aiService.testConnection(settings);
+  sendResponse(result);
 }
 
 // Get AI models handler
@@ -514,6 +555,14 @@ async function handleGetSettings(sendResponse) {
 
 async function handleUpdateSettings(newSettings, sendResponse) {
   await browser.storage.sync.set(newSettings);
+  
+  const connectionSettings = ['aiProvider', 'apiKey', 'model', 'customUrl'];
+  const shouldResetConnection = connectionSettings.some(key => key in newSettings);
+  
+  if (shouldResetConnection) {
+    aiService.resetConnectionStatus();
+  }
+  
   sendResponse({ success: true });
 }
 
