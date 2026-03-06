@@ -43,6 +43,24 @@ class AIService {
     };
   }
 
+  /**
+   *
+   * @returns
+   */
+  getProviders() {
+    return Object.keys(this.providers).map((key) => ({
+      value: key,
+      manualUrl: this.providers[key].manualUrl,
+      baseUrl: this.providers[key].baseUrl,
+    }));
+  }
+
+  /**
+   * Return the list of the AI models of a given AI provider
+   * @param {string} provider the choosen provider name
+   * @param {string} customUrl the custom provider url, if provided
+   * @returns the list of the AI models
+   */
   async getAIModels(provider, customUrl) {
     const models = {
       openai: [
@@ -244,6 +262,14 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
         case 'getAIModels':
           await handleGetAIModels(message.provider, message.apiKey, message.customUrl, sendResponse);
+          break;
+
+        case 'getProviders':
+          handleGetProviders(sendResponse);
+          break;
+
+        case 'getProviders':
+          handleGetProviders(sendResponse);
           break;
 
         default:
@@ -465,6 +491,16 @@ async function handleGetAIModels(provider, apiKey, customUrl, sendResponse) {
   try {
     const models = await aiService.getAIModels(provider, customUrl);
     sendResponse({ models });
+  } catch (error) {
+    sendResponse({ error: error.message });
+  }
+}
+
+// Get providers handler
+function handleGetProviders(sendResponse) {
+  try {
+    const providers = aiService.getProviders();
+    sendResponse({ providers });
   } catch (error) {
     sendResponse({ error: error.message });
   }

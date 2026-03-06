@@ -19,15 +19,15 @@ class OptionsManager {
       sentimentAnalysis: true,
       debugMode: false,
     };
-    this.providersWithManualUrl = ['ollama'];
-    this.providerUrls = {
-      ollama: 'http://localhost:11434',
-    };
+    this.providers = [];
+    this.providersWithManualUrl = [];
+    this.providerUrls = {};
     this.init();
   }
 
   async init() {
     try {
+      await this.loadProviders();
       await this.loadSettings();
       this.setupEventListeners();
       await this.updateUI();
@@ -36,6 +36,25 @@ class OptionsManager {
       console.error('Failed to initialize options (V2):', error);
       this.showStatus('Failed to initialize options', 'error');
     }
+  }
+
+  async loadProviders() {
+    return new Promise((resolve) => {
+      browser.runtime.sendMessage({ action: 'getProviders' }, (response) => {
+        if (response && response.providers) {
+          this.providers = response.providers;
+          // Build providersWithManualUrl and providerUrls from providers data
+          this.providersWithManualUrl = this.providers.filter((p) => p.manualUrl).map((p) => p.value);
+          this.providerUrls = {};
+          this.providers.forEach((p) => {
+            if (p.baseUrl) {
+              this.providerUrls[p.value] = p.baseUrl;
+            }
+          });
+        }
+        resolve();
+      });
+    });
   }
 
   async loadSettings() {
@@ -106,11 +125,29 @@ class OptionsManager {
   }
 
   async updateUI() {
-    // Update provider and model
+    // Populate provider select dynamically
     const providerSelect = document.getElementById('provider-select');
     const modelSelect = document.getElementById('model-select');
 
     if (providerSelect) {
+      // Clear existing options
+      providerSelect.innerHTML = '';
+
+      // Add providers from AIService
+      const providerLabels = {
+        ollama: 'Ollama (Local)',
+        openai: 'OpenAI',
+        anthropic: 'Anthropic',
+        google: 'Google AI',
+      };
+
+      this.providers.forEach((provider) => {
+        const option = document.createElement('option');
+        option.value = provider.value;
+        option.textContent = providerLabels[provider.value] || provider.value;
+        providerSelect.appendChild(option);
+      });
+
       providerSelect.value = this.settings.aiProvider;
       await this.updateModelOptions(this.settings.aiProvider);
     }
