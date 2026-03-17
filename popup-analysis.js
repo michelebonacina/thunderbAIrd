@@ -395,11 +395,14 @@ class MessageAnalysisPopup {
 
     contentDiv.innerHTML = `
       <div class="analysis-item">
-        <h4>Message Summary</h4>
+        <h4>Message Summary <span id="copy-summary" class="copy-icon" title="Copy to clipboard"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></span></h4>
         <div class="summary-text">${summary.text}</div>
       </div>
       <h5>TOKENS Input: ${summary.inputTokens || '-'} | Reasoning: ${summary.reasoningTokens || '-'} | Output: ${summary.outputTokens || '-'} | Total: ${summary.totalTokens || '-'}</h5>
     `;
+
+    // Add click listener for copy icon
+    document.getElementById('copy-summary')?.addEventListener('click', () => this.copySummary(summary.text));
 
     resultsDiv.style.display = 'block';
   } // displaySummary
@@ -459,6 +462,20 @@ class MessageAnalysisPopup {
       }
     }
   } // copyReply
+
+  /**
+   * Copy summary to clipboard
+   */
+  async copySummary(text) {
+    if (text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        this.showStatus('Summary copied to clipboard', 'success');
+      } catch (error) {
+        this.showStatus('Failed to copy summary', 'error');
+      }
+    }
+  } // copySummary
 
   /**
    * Use reply to compose a new message

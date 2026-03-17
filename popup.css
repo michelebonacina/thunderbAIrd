@@ -370,6 +370,24 @@ body {
   font-size: 11px;
 }
 
+/* Copy icon styling */
+.copy-icon {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  color: #666;
+  transition: color 0.2s ease;
+  vertical-align: middle;
+}
+
+.copy-icon:hover {
+  color: #0066cc;
+}
+
+.copy-icon svg {
+  vertical-align: middle;
+}
+
 /* Analysis Results */
 .analysis-content {
   font-size: 12px;
