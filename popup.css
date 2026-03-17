@@ -297,6 +297,13 @@ body {
   text-align: center;
 }
 
+.status-message.inline {
+  display: inline;
+  padding: 2px 8px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
 .status-message.success {
   background: #d4edda;
   color: #155724;
