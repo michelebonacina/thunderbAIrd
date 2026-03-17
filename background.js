@@ -21,6 +21,17 @@ class AIService {
           'Content-Type': 'application/json',
         }),
       },
+      openrouter: {
+        baseUrl: 'https://openrouter.ai/api/v1',
+        apiPath: '/responses',
+        manualUrl: false,
+        headers: (apiKey) => ({
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': 'https://thunderbird.thinderbird.org',
+          'X-Title': 'Thunderbird AI Assistant',
+        }),
+      },
       anthropic: {
         baseUrl: 'https://api.anthropic.com',
         apiPath: '/v1/messages',
@@ -136,6 +147,18 @@ class AIService {
         { value: 'gpt-5-mini-2025-08-07', text: 'GPT-5 mini' },
         { value: 'gpt-5.1-2025-11-13', text: 'GPT-5.1' },
       ],
+      openrouter: [
+        { value: 'nvidia/nemotron-3-nano-30b-a3b:free', text: 'Nemotron 3 Nano 30B A3B (free)' },
+        { value: 'stepfun/step-3.5-flash:free', text: 'Step 3.5 Flash (free)' },
+        { value: 'openai/gpt-4.1', text: 'GPT-4.1' },
+        { value: 'openai/gpt-4.1-mini', text: 'GPT-4.1 mini' },
+        { value: 'openai/gpt-4.1-nano', text: 'GPT-4.1 nano' },
+        { value: 'anthropic/claude-sonnet-4-6', text: 'Claude Sonnet 4.6' },
+        { value: 'anthropic/claude-haiku-4-5-20251001', text: 'Claude Haiku 4.5' },
+        { value: 'google/gemini-2.0-flash-001', text: 'Gemini 2.0 Flash' },
+        { value: 'meta-llama/llama-3.3-70b-instruct', text: 'Llama 3.3 70B' },
+        { value: 'deepseek/deepseek-chat', text: 'DeepSeek Chat' },
+      ],
       anthropic: [
         { value: 'claude-haiku-4-5-20251001', text: 'Claude Haiku 4.5' },
         { value: 'claude-sonnet-4-6', text: 'Claude Sonnet 4.6' },
@@ -194,6 +217,13 @@ class AIService {
           input: prompt,
           max_output_tokens: options.maxTokens || 500,
         };
+      } else if (provider === 'openrouter') {
+        requestBody = {
+          model: options.model || 'openai/gpt-4.1-nano',
+          instructions,
+          input: prompt,
+          max_output_tokens: options.maxTokens || 500,
+        };
       } else if (provider === 'anthropic') {
         requestBody = {
           model: options.model || 'claude-3-sonnet-20240229',
@@ -225,6 +255,8 @@ class AIService {
         let responseError;
         if (provider === 'ollama') {
           responseError = data.response || 'Ollama error';
+        } else if (provider === 'openrouter') {
+          responseError = data.error?.message || 'API error';
         } else if (provider === 'openai') {
           responseError = data.error?.message || 'OpenAI error';
         } else if (provider === 'anthropic') {
@@ -241,6 +273,23 @@ class AIService {
       let responseObject = {};
       if (provider === 'ollama') {
         responseObject.text = data.response || '';
+      } else if (provider === 'openrouter') {
+        if (data.status === 'completed') {
+          responseObject.text =
+            data.output?.find((item) => item.status === 'completed' && item.type === 'message')?.content.find((item) => item.type === 'output_text')
+              ?.text || '## No response from OpenRouter ##';
+        } else if (data.status === 'incomplete') {
+          responseObject.text = '## Incomplete response ## Code: ' + data.incomplete_details?.reason || '-';
+        } else {
+          responseObject.text = '## Error responding ##';
+        }
+        responseObject.inputTokens = data.usage?.input_tokens;
+        responseObject.reasoningTokens = data.usage?.output_tokens_details?.reasoning_tokens;
+        responseObject.outputTokens = data.usage?.output_tokens;
+        responseObject.totalTokens = data.usage?.total_tokens;
+        if (responseObject.outputTokens !== undefined && responseObject.reasoningTokens !== undefined) {
+          responseObject.outputTokens = responseObject.outputTokens - responseObject.reasoningTokens;
+        }
       } else if (provider === 'openai') {
         if (data.status === 'completed') {
           responseObject.text =

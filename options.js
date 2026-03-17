@@ -137,6 +137,7 @@ class OptionsManager {
       const providerLabels = {
         ollama: 'Ollama (Local)',
         openai: 'OpenAI',
+        openrouter: 'OpenRouter',
         anthropic: 'Anthropic',
         google: 'Google AI',
       };
@@ -222,6 +223,18 @@ class OptionsManager {
         { value: 'gpt-5-nano-2025-08-07', text: 'GPT-5 nano' },
         { value: 'gpt-5-mini-2025-08-07', text: 'GPT-5 mini' },
         { value: 'gpt-5.1-2025-11-13', text: 'GPT-5.1' },
+      ],
+      openrouter: [
+        { value: 'nvidia/nemotron-3-nano-30b-a3b:free', text: 'Nemotron 3 Nano 30B A3B (free)' },
+        { value: 'stepfun/step-3.5-flash:free', text: 'Step 3.5 Flash (free)' },
+        { value: 'openai/gpt-4.1', text: 'GPT-4.1' },
+        { value: 'openai/gpt-4.1-mini', text: 'GPT-4.1 mini' },
+        { value: 'openai/gpt-4.1-nano', text: 'GPT-4.1 nano' },
+        { value: 'anthropic/claude-sonnet-4-6', text: 'Claude Sonnet 4.6' },
+        { value: 'anthropic/claude-haiku-4-5-20251001', text: 'Claude Haiku 4.5' },
+        { value: 'google/gemini-2.0-flash-001', text: 'Gemini 2.0 Flash' },
+        { value: 'meta-llama/llama-3.3-70b-instruct', text: 'Llama 3.3 70B' },
+        { value: 'deepseek/deepseek-chat', text: 'DeepSeek Chat' },
       ],
       anthropic: [
         { value: 'claude-haiku-4-5-20251001', text: 'Claude Haiku 4.5' },
