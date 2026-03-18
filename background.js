@@ -437,7 +437,7 @@ async function handleEmailAnalysis(message, sendResponse) {
   const analysisInstructions = `
   Analyze this email and return a JSON object with the specified format. 
   Answer only with the JSON object, no other text. 
-  Write JSON values using the same language as the email body.
+  Write JSON values using STRCTLY the same language as the email body.
   `;
 
   const analysisPrompt = `
@@ -481,9 +481,9 @@ async function handleEmailSummarization(message, sendResponse) {
     return;
   }
   const summarizationInstructions = `
-  Summarise this email and return a short description. 
-  Answer only with the description, no other text. 
-  Write the description using STRCTLY the same language as the email body.
+    Summarise this email and return a short description. 
+    Answer only with the description, no other text. 
+    Write the description using STRCTLY the same language as the email body.
   `;
 
   const summarizationPrompt = `
@@ -492,6 +492,7 @@ async function handleEmailSummarization(message, sendResponse) {
     Focus only on key information and required actions. 
     If needed you can use bullets points to be more concise. 
     You have to STRICTLY use the same language used in the mail message. 
+
     <EmailBody>
     ${message.email.body}
     </EmailBody>
@@ -514,26 +515,28 @@ async function handleResponseGeneration(message, sendResponse) {
     sendResponse({ error: 'API key not configured' });
     return;
   }
-  const responseInstructions = ``;
+  const responseInstructions = `
+    Write a short, complete reply to the following email. 
+    Keep the tone calm, composed and appropriate even if the original is not. 
+    Be professional and courteous.
+    Match the original email’s tone, style, grammatical person, and language exactly. 
+    Address all key points clearly and concisely.
+    Write the description using STRCTLY the same language as the original email body.
+  `;
 
   const responsePrompt = `
-Generate a professional email response based on the original email and user's intent.
+    Generate a professional email response based on the original email and user's intent.
 
-Original email:
-From: ${message.email.from}
-Subject: ${message.email.subject}
-Body: ${message.email.body}
+    <OriginalEmail>
+      <From>${message.email.from}</From>
+      <Subject>${message.email.subject}</Subject>
+      <Body>${message.email.body}</Body>
+    </OriginalEmail>
 
-User's intent: ${message.intent || 'Respond professionally'}
+    User's intent: ${message.intent || 'Respond professionally'}
 
-Generate a response that is:
-- Professional and courteous
-- Appropriate in tone
-- Clear and concise
-- Addresses the main points
-
-Response:
-`;
+    Response:
+  `;
 
   const response = await aiService.callAI(settings.aiProvider, settings.apiKey, responsePrompt, responseInstructions, {
     model: settings.model,
