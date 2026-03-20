@@ -13,6 +13,7 @@ class ComposePopup {
       await this.loadSettings();
       this.setupEventListeners();
       this.updateUI();
+      this.checkConnection();
       this.isInitialized = true;
     } catch (error) {
       console.error('Failed to initialize compose popup (V2):', error);
@@ -48,6 +49,56 @@ class ComposePopup {
 
     if (autoAnalyzeCheckbox) autoAnalyzeCheckbox.checked = this.settings.autoAnalyze !== false;
     if (smartComposeCheckbox) smartComposeCheckbox.checked = this.settings.smartCompose !== false;
+
+    // Update connection status indicator
+    const statusIndicator = document.getElementById('connection-status');
+    const statusDot = statusIndicator?.querySelector('.status-dot');
+    const statusText = statusIndicator?.querySelector('.status-text');
+
+    if (statusIndicator && statusDot && statusText) {
+      if (!this.settings.apiKey) {
+        statusDot.className = 'status-dot error';
+        statusText.textContent = 'No API key';
+      } else {
+        statusDot.className = 'status-dot warning';
+        statusText.textContent = 'Ready';
+      }
+    }
+  }
+
+  /**
+   * Check connection to AI API
+   */
+  async checkConnection() {
+    const statusIndicator = document.getElementById('connection-status');
+    const statusDot = statusIndicator?.querySelector('.status-dot');
+    const statusText = statusIndicator?.querySelector('.status-text');
+
+    if (!statusIndicator || !statusDot || !statusText) return;
+
+    if (!this.settings.apiKey) {
+      statusDot.className = 'status-dot error';
+      statusText.textContent = 'No API key';
+      return;
+    }
+
+    try {
+      const response = await browser.runtime.sendMessage({
+        action: 'testConnection',
+        settings: this.settings,
+      });
+
+      if (response.error) {
+        statusDot.className = 'status-dot error';
+        statusText.textContent = 'Connection failed';
+      } else {
+        statusDot.className = 'status-dot success';
+        statusText.textContent = 'Connected';
+      }
+    } catch (error) {
+      statusDot.className = 'status-dot error';
+      statusText.textContent = 'Connection error';
+    }
   }
 
   updateAutoAnalyze(checked) {
