@@ -126,12 +126,12 @@ body {
   gap: 8px;
 }
 
-.popup-analysis .action-buttons {
+.popup-container .action-buttons {
   grid-template-columns: 1fr 1fr 1fr 1fr;
   gap: 6px;
 }
 
-.popup-analysis .action-btn {
+.popup-container .action-btn {
   padding: 8px 4px;
   font-size: 11px;
 }
@@ -141,13 +141,13 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 12px 8px;
+  padding: 8px 4px;
   border: 1px solid #dee2e6;
   border-radius: 6px;
   background: white;
   cursor: pointer;
   transition: all 0.2s ease;
-  font-size: 12px;
+  font-size: 11px;
   color: #495057;
   white-space: nowrap;
   min-width: 0;
@@ -165,7 +165,7 @@ body {
 }
 
 .action-btn .icon {
-  font-size: 18px;
+  font-size: 16px;
 }
 
 /* Form Controls */
