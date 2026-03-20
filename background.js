@@ -365,6 +365,18 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
           await handleEmailCompletion(message, sendResponse);
           break;
 
+        case 'analyzeDraft':
+          await handleAnalyzeDraft(message, sendResponse);
+          break;
+
+        case 'improveWriting':
+          await handleImproveWriting(message, sendResponse);
+          break;
+
+        case 'adjustTone':
+          await handleAdjustTone(message, sendResponse);
+          break;
+
         case 'getSettings':
           await handleGetSettings(sendResponse);
           break;
@@ -581,6 +593,120 @@ Completed email:
   });
 
   sendResponse({ completion: completion.text });
+}
+
+// Analyze draft handler
+async function handleAnalyzeDraft(message, sendResponse) {
+  const settings = await getSettings();
+  if (!settings.apiKey) {
+    sendResponse({ error: 'API key not configured' });
+    return;
+  }
+  const analysisInstructions = `
+  Analyze this email draft and return a JSON object with the specified format. 
+  Answer only with the JSON object, no other text. 
+  Write JSON values using STRICTLY the same language as the email body.
+  `;
+
+  const analysisPrompt = `
+Analyze this email draft for:
+1. Overall quality (1-10)
+2. Clarity (1-10)
+3. Tone appropriateness
+4. Grammar issues
+5. Suggested improvements
+
+<EmailDraft>
+<Subject>${message.subject || ''}</Subject>
+<Body>${message.content || ''}</Body>
+</EmailDraft>
+
+Provide a concise analysis in JSON format:
+{
+  "overallQuality": "...",
+  "clarity": "...",
+  "tone": "...",
+  "grammarIssues": ["..."],
+  "suggestions": ["..."]
+}
+`;
+
+  const analysis = await aiService.callAI(settings.aiProvider, settings.apiKey, analysisPrompt, analysisInstructions, {
+    model: settings.model,
+    maxTokens: settings.maxTokens,
+    temperature: settings.temperature,
+    customUrl: settings.customUrl,
+  });
+
+  sendResponse({ analysis: analysis.text });
+}
+
+// Improve writing handler
+async function handleImproveWriting(message, sendResponse) {
+  const settings = await getSettings();
+  if (!settings.apiKey) {
+    sendResponse({ error: 'API key not configured' });
+    return;
+  }
+  const improvementInstructions = `
+  Improve the writing quality, clarity, and professionalism of this email. 
+  Maintain the original intent and meaning. 
+  Write the improved version using STRICTLY the same language as the original content.
+  `;
+
+  const improvementPrompt = `
+Improve the following email draft for:
+- Clarity and conciseness
+- Professional tone
+- Grammar and spelling
+- Overall readability
+
+Original email:
+${message.content}
+
+Improved email:
+`;
+
+  const improvement = await aiService.callAI(settings.aiProvider, settings.apiKey, improvementPrompt, improvementInstructions, {
+    model: settings.model,
+    maxTokens: settings.maxTokens,
+    temperature: settings.temperature,
+    customUrl: settings.customUrl,
+  });
+
+  sendResponse({ improvement: improvement.text });
+}
+
+// Adjust tone handler
+async function handleAdjustTone(message, sendResponse) {
+  const settings = await getSettings();
+  if (!settings.apiKey) {
+    sendResponse({ error: 'API key not configured' });
+    return;
+  }
+  const toneInstructions = `
+  Adjust the tone of this email to better match the desired tone. 
+  Maintain the original content and meaning. 
+  Write the adjusted version using STRICTLY the same language as the original content.
+  `;
+
+  const tonePrompt = `
+Adjust the tone of the following email to be more ${message.tone || 'professional'}.
+
+Original email:
+${message.content}
+
+Adjusted email:
+`;
+
+  const adjusted = await aiService.callAI(settings.aiProvider, settings.apiKey, tonePrompt, toneInstructions, {
+    model: settings.model,
+    maxTokens: settings.maxTokens,
+    temperature: settings.temperature,
+    customUrl: settings.customUrl,
+  });
+
+  sendResponse({ adjusted: adjusted.text });
 }
 
 // Connection test handler
