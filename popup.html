@@ -47,53 +47,9 @@
           </div>
         </div>
 
-        <!-- AI Provider Settings -->
-        <div class="section">
-          <h3>AI Provider</h3>
-          <div class="provider-select">
-            <label for="ai-provider">Provider:</label>
-            <select id="ai-provider">
-              <option value="ollama">Ollama (Local)</option>
-              <option value="openai">OpenAI</option>
-              <option value="anthropic">Anthropic</option>
-              <option value="google">Google AI</option>
-            </select>
-          </div>
-
-          <div class="model-select">
-            <label for="ai-model">Model:</label>
-            <select id="ai-model">
-              <option value="gpt-5-nano-2025-08-07">GPT-5 nano</option>
-              <option value="gpt-5-mini-2025-08-07">GPT-5 mini</option>
-              <option value="claude-3-sonnet-20240229">Claude 3 Sonnet</option>
-              <option value="gemini-pro">Gemini Pro</option>
-            </select>
-          </div>
-
-          <div class="api-key-input">
-            <label for="api-key">API Key:</label>
-            <div class="key-input-group">
-              <input type="password" id="api-key" placeholder="Enter your API key" />
-              <button id="toggle-key-visibility" class="toggle-btn" title="Show/Hide key">👁️</button>
-            </div>
-          </div>
-        </div>
-
         <!-- AI Settings -->
         <div class="section">
           <h3>Settings</h3>
-          <div class="setting-item">
-            <label for="max-tokens">Max Tokens:</label>
-            <input type="range" id="max-tokens" min="100" max="2000" value="500" class="range-input" />
-            <span id="max-tokens-value" class="range-value">500</span>
-          </div>
-
-          <div class="setting-item">
-            <label for="temperature">Temperature:</label>
-            <input type="range" id="temperature" min="0" max="1" step="0.1" value="0.7" class="range-input" />
-            <span id="temperature-value" class="range-value">0.7</span>
-          </div>
-
           <div class="setting-item">
             <label class="checkbox-label">
               <input type="checkbox" id="auto-analyze" />
@@ -116,11 +72,6 @@
           <h3>Status</h3>
           <div id="status-message" class="status-message">Ready to assist</div>
         </div>
-      </div>
-
-      <div class="popup-footer">
-        <button id="save-settings" class="btn btn-primary">Save Settings</button>
-        <button id="open-options" class="btn btn-secondary">Options</button>
       </div>
     </div>
 
