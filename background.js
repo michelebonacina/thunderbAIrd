@@ -349,7 +349,12 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
           await handleMessageInfo(message, sendResponse);
           break;
 
+        case 'getComposeDetails':
+          await handleGetComposeDetails(message, sender, sendResponse);
+          break;
+
         case 'analyzeEmail':
+          console.log('Handling analyzeEmail action');
           await handleEmailAnalysis(message, sendResponse);
           break;
 
@@ -411,6 +416,31 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   return true; // Keep message channel open for async response
 });
+
+/**
+ * Get compose details handler (subject + body from the compose window)
+ * @param {*} message message receive from the listener
+ * @param {*} sender sender of the message
+ * @param {*} sendResponse function to send the response
+ * @returns
+ */
+async function handleGetComposeDetails(message, sender, sendResponse) {
+  try {
+    const tabId = sender && sender.tab ? sender.tab.id : message.tabId;
+    if (!tabId) {
+      sendResponse({ error: 'No tab ID available' });
+      return;
+    }
+    const details = await messenger.compose.getComposeDetails(tabId);
+    sendResponse({
+      subject: details.subject || '',
+      body: details.isPlainText ? details.plainTextBody || '' : details.body || '',
+      to: details.to ? details.to.join(', ') : '',
+    });
+  } catch (error) {
+    sendResponse({ error: error.message });
+  }
+}
 
 // Get message info handler
 async function handleMessageInfo(message, sendResponse) {
@@ -802,6 +832,16 @@ if (typeof browser !== 'undefined' && browser.compose) {
 
     return { cancel: false };
   });
+
+  // Register the compose script
+  try {
+    messenger.composeScripts.register({
+      js: [{ file: 'content-compose.js' }],
+      css: [{ file: 'content-compose.css' }],
+    });
+  } catch (error) {
+    console.error('Error registering the message display script:', error);
+  }
 }
 
 console.log('Thunderbird AI Assistant background script loaded (Manifest V2)');

@@ -37,6 +37,11 @@ class ComposePopup {
     document.getElementById('quick-improve')?.addEventListener('click', () => this.quickImprove());
     document.getElementById('quick-tone')?.addEventListener('click', () => this.quickAdjustTone());
 
+    // Header action buttons
+    document.getElementById('refresh-analysis')?.addEventListener('click', () => this.quickAnalyze());
+    document.getElementById('reset-analysis')?.addEventListener('click', () => this.resetAnalysis());
+    document.getElementById('open-options')?.addEventListener('click', () => browser.runtime.openOptionsPage());
+
     // Checkboxes
     document.getElementById('auto-analyze')?.addEventListener('change', (e) => this.updateAutoAnalyze(e.target.checked));
     document.getElementById('smart-compose')?.addEventListener('change', (e) => this.updateSmartCompose(e.target.checked));
@@ -111,6 +116,7 @@ class ComposePopup {
 
   async quickAnalyze() {
     this.showStatus('Analyzing draft...', 'loading');
+    this.resetAnalysis();
 
     try {
       // Get current compose tab (Manifest V2 style)
@@ -129,10 +135,68 @@ class ComposePopup {
         this.showStatus(`Analysis failed: ${response.error}`, 'error');
       } else {
         this.showStatus('Analysis complete', 'success');
+        if (response && response.analysis) {
+          this.showAnalysis(response.analysis);
+        }
       }
     } catch (error) {
       this.showStatus(`Analysis failed: ${error.message}`, 'error');
     }
+  }
+
+  showAnalysis(analysis) {
+    const resultsSection = document.getElementById('analysis-results');
+    const contentDiv = document.getElementById('analysis-content');
+    if (!resultsSection || !contentDiv) return;
+
+    const sentiment = analysis.sentiment || 'N/A';
+    const urgency = analysis.urgency || 'N/A';
+    const topics = Array.isArray(analysis.topics) ? analysis.topics : [];
+    const actionItems = Array.isArray(analysis.actionItems) ? analysis.actionItems : [];
+    const responseType = analysis.responseType || 'N/A';
+
+    const sentimentClass = `sentiment-${sentiment.toLowerCase()}`;
+    const urgencyClass = `urgency-${urgency.toLowerCase()}`;
+
+    const topicsHtml = topics.length
+      ? `<ul>${topics.map((t) => `<li>${t}</li>`).join('')}</ul>`
+      : '<p>N/A</p>';
+
+    const actionItemsHtml = actionItems.length
+      ? `<ul>${actionItems.map((a) => `<li>${a}</li>`).join('')}</ul>`
+      : '<p>N/A</p>';
+
+    contentDiv.innerHTML = `
+      <div class="analysis-item">
+        <h4>Sentiment</h4>
+        <p class="${sentimentClass}">${sentiment}</p>
+      </div>
+      <div class="analysis-item">
+        <h4>Urgency</h4>
+        <p class="${urgencyClass}">${urgency}</p>
+      </div>
+      <div class="analysis-item">
+        <h4>Topics</h4>
+        ${topicsHtml}
+      </div>
+      <div class="analysis-item">
+        <h4>Action Items</h4>
+        ${actionItemsHtml}
+      </div>
+      <div class="analysis-item">
+        <h4>Response Type</h4>
+        <p>${responseType}</p>
+      </div>
+    `;
+
+    resultsSection.style.display = 'block';
+  }
+
+  resetAnalysis() {
+    const resultsSection = document.getElementById('analysis-results');
+    const contentDiv = document.getElementById('analysis-content');
+    if (resultsSection) resultsSection.style.display = 'none';
+    if (contentDiv) contentDiv.innerHTML = '';
   }
 
   async quickComplete() {

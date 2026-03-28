@@ -91,14 +91,11 @@ class ComposeAIAssistant {
   }
 
   positionAIPanel() {
-    const composeWindow = document.querySelector('#compose-window, .compose-window, #msgcomposeWindow');
-    if (composeWindow) {
-      this.aiPanel.style.position = 'fixed';
-      this.aiPanel.style.top = '10px';
-      this.aiPanel.style.right = '10px';
-      this.aiPanel.style.width = '250px';
-      this.aiPanel.style.zIndex = '10000';
-    }
+    this.aiPanel.style.position = 'fixed';
+    this.aiPanel.style.top = '10px';
+    this.aiPanel.style.right = '10px';
+    this.aiPanel.style.width = '250px';
+    this.aiPanel.style.zIndex = '10000';
   }
 
   setupEventListeners() {
@@ -146,6 +143,22 @@ class ComposeAIAssistant {
     return document.querySelector('#content-frame, .compose-body, #messageEditor, [contenteditable="true"]');
   }
 
+  /**
+   * Extract data from compose page
+   * @returns compose page details
+   */
+  async getComposeDetails() {
+    try {
+      const response = await browser.runtime.sendMessage({ action: 'getComposeDetails' });
+      if (response && !response.error) {
+        return response;
+      }
+    } catch (error) {
+      console.error('Failed to get compose details:', error);
+    }
+    return { subject: '', body: '', to: '' };
+  }
+
   getEmailContent() {
     const editor = this.getEditor();
     if (editor) {
@@ -181,12 +194,13 @@ class ComposeAIAssistant {
     this.showStatus('Analyzing draft...', 'loading');
 
     try {
-      const content = this.getEmailContent();
-      const subject = this.getSubject();
+      const details = await this.getComposeDetails();
+      const content = details.body;
+      const subject = details.subject;
 
       if (!content.trim()) {
         this.showStatus('No content to analyze', 'error');
-        return;
+        return { error: 'No content to analyze' };
       }
 
       // Use Manifest V2 messaging
@@ -194,20 +208,23 @@ class ComposeAIAssistant {
         action: 'analyzeEmail',
         email: {
           from: 'me',
-          to: this.getRecipients(),
+          to: details.to,
           subject: subject,
           body: content,
         },
       });
-
       if (response.error) {
         this.showStatus(`Error: ${response.error}`, 'error');
+        return { error: response.error };
       } else {
         this.showAnalysis(response.analysis);
         this.showStatus('Analysis complete', 'success');
+        const analysisData = typeof response.analysis === 'string' ? JSON.parse(response.analysis) : response.analysis;
+        return { analysis: analysisData };
       }
     } catch (error) {
       this.showStatus(`Analysis failed: ${error.message}`, 'error');
+      return { error: error.message };
     }
   }
 
@@ -215,7 +232,8 @@ class ComposeAIAssistant {
     this.showStatus('Generating completion...', 'loading');
 
     try {
-      const content = this.getEmailContent();
+      const details = await this.getComposeDetails();
+      const content = details.body;
 
       if (!content.trim()) {
         this.showStatus('No content to complete', 'error');
@@ -243,7 +261,8 @@ class ComposeAIAssistant {
     this.showStatus('Improving writing...', 'loading');
 
     try {
-      const content = this.getEmailContent();
+      const details = await this.getComposeDetails();
+      const content = details.body;
 
       if (!content.trim()) {
         this.showStatus('No content to improve', 'error');
@@ -254,8 +273,8 @@ class ComposeAIAssistant {
         action: 'generateResponse',
         email: {
           from: 'me',
-          to: this.getRecipients(),
-          subject: this.getSubject(),
+          to: details.to,
+          subject: details.subject,
           body: content,
         },
         intent: 'Improve the writing quality, clarity, and professionalism of this email',
@@ -276,7 +295,8 @@ class ComposeAIAssistant {
     this.showStatus('Adjusting tone...', 'loading');
 
     try {
-      const content = this.getEmailContent();
+      const details = await this.getComposeDetails();
+      const content = details.body;
 
       if (!content.trim()) {
         this.showStatus('No content to adjust', 'error');
@@ -287,8 +307,8 @@ class ComposeAIAssistant {
         action: 'generateResponse',
         email: {
           from: 'me',
-          to: this.getRecipients(),
-          subject: this.getSubject(),
+          to: details.to,
+          subject: details.subject,
           body: content,
         },
         intent: 'Adjust the tone to be more professional and appropriate for business communication',
@@ -420,10 +440,43 @@ class ComposeAIAssistant {
 }
 
 // Initialize the AI assistant when the page loads (Manifest V2 compatible)
+let composeAIAssistant;
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', () => {
-    new ComposeAIAssistant();
+    composeAIAssistant = new ComposeAIAssistant();
   });
 } else {
-  new ComposeAIAssistant();
+  composeAIAssistant = new ComposeAIAssistant();
 }
+
+/**
+ * Listen for messages from the background script
+ * @param {Object} message message received
+ * @param {Object} sender sender of the message
+ * @param {Function} sendResponse function to send a response back
+ */
+browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  (async () => {
+    if (!composeAIAssistant || !composeAIAssistant.isInitialized) {
+      console.log('Error: ComposeAIAssistant not initialized yet');
+      sendResponse({ error: 'ComposeAIAssistant not initialized yet' });
+      return;
+    }
+    try {
+      switch (message.action) {
+        case 'analyzeDraft': {
+          const result = await composeAIAssistant.analyzeDraft();
+          sendResponse(result || { success: true });
+          break;
+        }
+        default:
+          sendResponse({ error: 'Unknown action: ' + message.action });
+      }
+    } catch (error) {
+      console.error('Error handling message:', error);
+      sendResponse({ error: error?.message ?? String(error) });
+    }
+  })();
+  // keep message channel open for async response
+  return true;
+});
