@@ -318,6 +318,21 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
           sendResponse(result || { success: true });
           break;
         }
+        case 'completeEmail': {
+          await composeAIAssistant.completeEmail();
+          sendResponse({ success: true });
+          break;
+        }
+        case 'improveWriting': {
+          await composeAIAssistant.improveWriting();
+          sendResponse({ success: true });
+          break;
+        }
+        case 'adjustTone': {
+          await composeAIAssistant.adjustTone();
+          sendResponse({ success: true });
+          break;
+        }
         default:
           sendResponse({ error: 'Unknown action: ' + message.action });
       }
