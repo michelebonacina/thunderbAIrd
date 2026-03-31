@@ -436,6 +436,7 @@ async function handleGetComposeDetails(message, sender, sendResponse) {
       subject: details.subject || '',
       body: details.isPlainText ? details.plainTextBody || '' : details.body || '',
       to: details.to ? details.to.join(', ') : '',
+      isPlainText: details.isPlainText,
     });
   } catch (error) {
     sendResponse({ error: error.message });
@@ -567,6 +568,10 @@ async function handleResponseGeneration(message, sendResponse) {
     Address all key points clearly and concisely.
     
     Write the description using STRCTLY the same language as the ${message.schematicResponse ? 'provided schematic response' : 'original email body'}.
+
+    Format the response as ${message.outputFormat || 'HTML'}.
+
+
   `;
 
   let responsePrompt = `

@@ -198,12 +198,25 @@ class ComposeAIAssistant {
         },
         ...(hasSeparator && { schematicResponse }),
         intent: 'Improve the writing quality, clarity, and professionalism of this email',
+        outputFormat: details.isPlainText ? 'plain text' : 'HTML',
       });
 
       if (response.error) {
         this.showStatus(`Error: ${response.error}`, 'error');
       } else {
-        this.showSuggestion(response.response);
+        if (hasSeparator) {
+          if (details.isPlainText) {
+            document.body.innerText = document.body.innerText.replace(/#STOP#.*/, '\n\n' + response.response + '\n\n');
+          } else {
+            document.body.innerHTML = document.body.innerHTML.replace(/#STOP#.*/, '<p>' + response.response + '</p>');
+          }
+        } else {
+          if (details.isPlainText) {
+            document.body.innerText = response.response + '\n\n' + document.body.innerText;
+          } else {
+            document.body.innerHTML = response.response + '<br><br>' + document.body.innerHTML;
+          }
+        }
         this.showStatus('Improvement ready', 'success');
       }
     } catch (error) {
