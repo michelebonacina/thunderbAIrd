@@ -559,16 +559,20 @@ async function handleResponseGeneration(message, sendResponse) {
   }
   const responseInstructions = `
     Write a short, complete reply to the following email. 
-    Keep the tone calm, composed and appropriate even if the original is not. 
-    Be professional and courteous.
-    Match the original email’s tone, style, grammatical person, and language exactly. 
+
+    Keep the tone calm, composed and appropriate even if the original is not. Be professional and courteous.
+    
+    Match the ${message.schematicResponse ? 'provided schematic response' : 'original email’s'} tone, style, grammatical person, and language exactly.
+
     Address all key points clearly and concisely.
-    Write the description using STRCTLY the same language as the original email body.
+    
+    Write the description using STRCTLY the same language as the ${message.schematicResponse ? 'provided schematic response' : 'original email body'}.
   `;
 
-  const responsePrompt = `
-    Generate a professional email response based on the original email and user's intent.
+  let responsePrompt = `
 
+    Generate a professional email response based on the original email and user's intent.
+  
     <OriginalEmail>
       <From>${message.email.from}</From>
       <Subject>${message.email.subject}</Subject>
@@ -577,8 +581,20 @@ async function handleResponseGeneration(message, sendResponse) {
 
     User's intent: ${message.intent || 'Respond professionally'}
 
-    Response:
   `;
+
+  if (message.schematicResponse) {
+    responsePrompt += `
+    
+    Use the following schematic response as a starting point. 
+    Do not add or remove any information, only improve the language completing the sentences based on the original email.
+    
+    <SchematicResponse>
+      ${message.schematicResponse}
+    </SchematicResponse>
+
+    `;
+  }
 
   const response = await aiService.callAI(settings.aiProvider, settings.apiKey, responsePrompt, responseInstructions, {
     model: settings.model,

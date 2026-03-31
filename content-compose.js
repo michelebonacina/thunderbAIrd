@@ -269,14 +269,20 @@ class ComposeAIAssistant {
         return;
       }
 
+      const stopIndex = content.indexOf('#STOP#');
+      const hasSeparator = stopIndex !== -1;
+      const schematicResponse = hasSeparator ? content.substring(0, stopIndex).trim() : undefined;
+      const emailBody = hasSeparator ? content.substring(stopIndex + '#STOP#'.length).trim() : content;
+
       const response = await browser.runtime.sendMessage({
         action: 'generateResponse',
         email: {
           from: 'me',
           to: details.to,
           subject: details.subject,
-          body: content,
+          body: emailBody,
         },
+        ...(hasSeparator && { schematicResponse }),
         intent: 'Improve the writing quality, clarity, and professionalism of this email',
       });
 
