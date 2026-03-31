@@ -5,7 +5,6 @@ class ComposeAIAssistant {
   constructor() {
     this.isInitialized = false;
     this.currentTab = null;
-    this.aiPanel = null;
     this.debounceTimer = null;
     this.init();
   }
@@ -15,7 +14,6 @@ class ComposeAIAssistant {
 
     try {
       await this.waitForComposeWindow();
-      this.createAIInterface();
       this.setupEventListeners();
       this.isInitialized = true;
       console.log('AI Compose Assistant initialized (Manifest V2)');
@@ -43,58 +41,7 @@ class ComposeAIAssistant {
     });
   }
 
-  createAIInterface() {
-    // Create AI assistant panel
-    this.aiPanel = document.createElement('div');
-    this.aiPanel.id = 'ai-assistant-panel';
-    this.aiPanel.innerHTML = `
-      <div class="ai-header">
-        <span>AI Assistant</span>
-        <button id="ai-toggle" class="ai-toggle-btn">−</button>
-      </div>
-      <div class="ai-content">
-        <div class="ai-actions">
-          <button id="ai-analyze" class="ai-btn" title="Analyze current draft">Analyze</button>
-          <button id="ai-complete" class="ai-btn" title="Complete email">Complete</button>
-          <button id="ai-improve" class="ai-btn" title="Improve writing">Improve</button>
-          <button id="ai-tone" class="ai-btn" title="Adjust tone">Tone</button>
-        </div>
-        <div id="ai-suggestions" class="ai-suggestions" style="display: none;">
-          <div class="suggestions-header">Suggestions:</div>
-          <div id="suggestions-list"></div>
-        </div>
-        <div id="ai-status" class="ai-status"></div>
-      </div>
-    `;
-
-    // Add panels to the page
-    document.body.appendChild(this.aiPanel);
-
-    // Position the AI panel
-    this.positionAIPanel();
-  }
-
-  positionAIPanel() {
-    this.aiPanel.style.position = 'fixed';
-    this.aiPanel.style.top = '10px';
-    this.aiPanel.style.right = '10px';
-    this.aiPanel.style.width = '250px';
-    this.aiPanel.style.zIndex = '10000';
-  }
-
   setupEventListeners() {
-    // AI Panel toggle
-    const toggleBtn = document.getElementById('ai-toggle');
-    if (toggleBtn) {
-      toggleBtn.addEventListener('click', () => this.toggleAIPanel());
-    }
-
-    // AI Action buttons
-    document.getElementById('ai-analyze')?.addEventListener('click', () => this.analyzeDraft());
-    document.getElementById('ai-complete')?.addEventListener('click', () => this.completeEmail());
-    document.getElementById('ai-improve')?.addEventListener('click', () => this.improveWriting());
-    document.getElementById('ai-tone')?.addEventListener('click', () => this.adjustTone());
-
     // Monitor text changes for smart suggestions
     this.setupTextMonitoring();
   }
@@ -155,19 +102,6 @@ class ComposeAIAssistant {
   getRecipients() {
     const toField = document.querySelector('#addressCol2#1, .address-input[to]');
     return toField ? toField.value : '';
-  }
-
-  toggleAIPanel() {
-    const content = this.aiPanel.querySelector('.ai-content');
-    const toggle = document.getElementById('ai-toggle');
-
-    if (content.style.display === 'none') {
-      content.style.display = 'block';
-      toggle.textContent = '−';
-    } else {
-      content.style.display = 'none';
-      toggle.textContent = '+';
-    }
   }
 
   async analyzeDraft() {
@@ -334,50 +268,15 @@ class ComposeAIAssistant {
   }
 
   showAnalysis(analysis) {
-    try {
-      const analysisData = typeof analysis === 'string' ? JSON.parse(analysis) : analysis;
-
-      const suggestionsDiv = document.getElementById('ai-suggestions');
-      const suggestionsList = document.getElementById('suggestions-list');
-
-      suggestionsList.innerHTML = `
-        <div class="analysis-item">
-          <strong>Sentiment:</strong> ${analysisData.sentiment || 'N/A'}
-        </div>
-        <div class="analysis-item">
-          <strong>Urgency:</strong> ${analysisData.urgency || 'N/A'}
-        </div>
-        <div class="analysis-item">
-          <strong>Topics:</strong> ${analysisData.topics?.join(', ') || 'N/A'}
-        </div>
-        <div class="analysis-item">
-          <strong>Response Type:</strong> ${analysisData.responseType || 'N/A'}
-        </div>
-      `;
-
-      suggestionsDiv.style.display = 'block';
-    } catch (error) {
-      console.error('Error displaying analysis:', error);
-      this.showStatus('Error displaying analysis', 'error');
-    }
+    // No-op: floating panel has been removed
   }
 
   showSuggestion(suggestion) {
-    this.showStatus(suggestion, 'info');
+    // No-op: floating panel has been removed
   }
 
   showStatus(message, type = 'info') {
-    const statusDiv = document.getElementById('ai-status');
-    statusDiv.textContent = message;
-    statusDiv.className = `ai-status ${type}`;
-
-    // Clear status after 3 seconds
-    setTimeout(() => {
-      if (statusDiv.textContent === message) {
-        statusDiv.textContent = '';
-        statusDiv.className = 'ai-status';
-      }
-    }, 3000);
+    // No-op: floating panel has been removed
   }
 
   async getSettings() {
