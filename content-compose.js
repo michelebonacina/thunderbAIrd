@@ -6,7 +6,6 @@ class ComposeAIAssistant {
     this.isInitialized = false;
     this.currentTab = null;
     this.aiPanel = null;
-    this.suggestionPanel = null;
     this.debounceTimer = null;
     this.init();
   }
@@ -68,23 +67,8 @@ class ComposeAIAssistant {
       </div>
     `;
 
-    // Create floating suggestion panel
-    this.suggestionPanel = document.createElement('div');
-    this.suggestionPanel.id = 'ai-suggestion-panel';
-    this.suggestionPanel.style.display = 'none';
-    this.suggestionPanel.innerHTML = `
-      <div class="suggestion-content">
-        <div id="suggestion-text"></div>
-        <div class="suggestion-actions">
-          <button id="accept-suggestion" class="ai-btn small">Accept</button>
-          <button id="reject-suggestion" class="ai-btn small">Dismiss</button>
-        </div>
-      </div>
-    `;
-
     // Add panels to the page
     document.body.appendChild(this.aiPanel);
-    document.body.appendChild(this.suggestionPanel);
 
     // Position the AI panel
     this.positionAIPanel();
@@ -110,10 +94,6 @@ class ComposeAIAssistant {
     document.getElementById('ai-complete')?.addEventListener('click', () => this.completeEmail());
     document.getElementById('ai-improve')?.addEventListener('click', () => this.improveWriting());
     document.getElementById('ai-tone')?.addEventListener('click', () => this.adjustTone());
-
-    // Suggestion panel actions
-    document.getElementById('accept-suggestion')?.addEventListener('click', () => this.acceptSuggestion());
-    document.getElementById('reject-suggestion')?.addEventListener('click', () => this.rejectSuggestion());
 
     // Monitor text changes for smart suggestions
     this.setupTextMonitoring();
@@ -383,43 +363,7 @@ class ComposeAIAssistant {
   }
 
   showSuggestion(suggestion) {
-    const suggestionText = document.getElementById('suggestion-text');
-    suggestionText.textContent = suggestion;
-
-    this.suggestionPanel.style.display = 'block';
-    this.positionSuggestionPanel();
-  }
-
-  positionSuggestionPanel() {
-    const editor = this.getEditor();
-    if (editor) {
-      const rect = editor.getBoundingClientRect();
-      this.suggestionPanel.style.position = 'fixed';
-      this.suggestionPanel.style.top = `${rect.bottom + 10}px`;
-      this.suggestionPanel.style.left = `${rect.left}px`;
-      this.suggestionPanel.style.width = `${rect.width}px`;
-      this.suggestionPanel.style.zIndex = '10001';
-    }
-  }
-
-  acceptSuggestion() {
-    const suggestionText = document.getElementById('suggestion-text').textContent;
-    const editor = this.getEditor();
-
-    if (editor && suggestionText) {
-      if (editor.innerText !== undefined) {
-        editor.innerText = suggestionText;
-      } else {
-        editor.textContent = suggestionText;
-      }
-
-      this.rejectSuggestion(); // Hide the panel
-      this.showStatus('Suggestion applied', 'success');
-    }
-  }
-
-  rejectSuggestion() {
-    this.suggestionPanel.style.display = 'none';
+    this.showStatus(suggestion, 'info');
   }
 
   showStatus(message, type = 'info') {

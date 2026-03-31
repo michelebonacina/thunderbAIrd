@@ -146,41 +146,6 @@
   font-weight: 500;
 }
 
-/* Floating Suggestion Panel */
-#ai-suggestion-panel {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background: white;
-  border: 1px solid #667eea;
-  border-radius: 8px;
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
-  z-index: 10001;
-  max-width: 500px;
-}
-
-.suggestion-content {
-  padding: 16px;
-}
-
-#suggestion-text {
-  background: #f8f9fa;
-  border: 1px solid #dee2e6;
-  border-radius: 4px;
-  padding: 12px;
-  font-size: 13px;
-  line-height: 1.5;
-  color: #495057;
-  white-space: pre-wrap;
-  margin-bottom: 12px;
-  max-height: 200px;
-  overflow-y: auto;
-}
-
-.suggestion-actions {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-}
-
 /* Status Messages */
 .ai-status {
   padding: 8px 12px;
@@ -251,38 +216,32 @@
   }
 }
 
-.ai-suggestions,
-#ai-suggestion-panel {
+.ai-suggestions {
   animation: slideIn 0.3s ease-out;
 }
 
 /* Scrollbar Styling */
-.ai-content::-webkit-scrollbar,
-#suggestion-text::-webkit-scrollbar {
+.ai-content::-webkit-scrollbar {
   width: 6px;
 }
 
-.ai-content::-webkit-scrollbar-track,
-#suggestion-text::-webkit-scrollbar-track {
+.ai-content::-webkit-scrollbar-track {
   background: #f1f1f1;
   border-radius: 3px;
 }
 
-.ai-content::-webkit-scrollbar-thumb,
-#suggestion-text::-webkit-scrollbar-thumb {
+.ai-content::-webkit-scrollbar-thumb {
   background: #c1c1c1;
   border-radius: 3px;
 }
 
-.ai-content::-webkit-scrollbar-thumb:hover,
-#suggestion-text::-webkit-scrollbar-thumb:hover {
+.ai-content::-webkit-scrollbar-thumb:hover {
   background: #a8a8a8;
 }
 
 /* Dark Theme Support */
 @media (prefers-color-scheme: dark) {
-  #ai-assistant-panel,
-  #ai-suggestion-panel {
+  #ai-assistant-panel {
     background: #2d3748;
     border-color: #4a5568;
     color: #e2e8f0;
@@ -310,12 +269,6 @@
   .analysis-item {
     background: #2d3748;
     border-left-color: #667eea;
-  }
-
-  #suggestion-text {
-    background: #4a5568;
-    border-color: #718096;
-    color: #e2e8f0;
   }
 
   .ai-status.success {
@@ -348,7 +301,4 @@
     grid-template-columns: 1fr;
   }
 
-  #ai-suggestion-panel {
-    max-width: 300px;
-  }
 }
