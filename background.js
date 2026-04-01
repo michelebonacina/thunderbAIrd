@@ -560,23 +560,17 @@ async function handleResponseGeneration(message, sendResponse) {
   }
   const responseInstructions = `
     Write a short, complete reply to the following email. 
-
     Keep the tone calm, composed and appropriate even if the original is not. Be professional and courteous.
-    
     Match the ${message.schematicResponse ? 'provided schematic response' : 'original email’s'} tone, style, grammatical person, and language exactly.
 
     Address all key points clearly and concisely.
-    
-    Write the description using STRCTLY the same language as the ${message.schematicResponse ? 'provided schematic response' : 'original email body'}.
-
+    Write the response using STRCTLY the same language as the ${message.schematicResponse ? 'provided schematic response' : 'original email body'}.
     Format the response as ${message.outputFormat || 'HTML'}.
-
 
   `;
 
   let responsePrompt = `
-
-    Generate a professional email response based on the original email and user's intent.
+    Here is the original email you are replying to:
   
     <OriginalEmail>
       <From>${message.email.from}</From>
@@ -590,16 +584,24 @@ async function handleResponseGeneration(message, sendResponse) {
 
   if (message.schematicResponse) {
     responsePrompt += `
-    
-    Use the following schematic response as a starting point. 
-    Do not add or remove any information, only improve the language completing the sentences based on the original email.
-    
+    Use the following schematic response as a guide to complete the response. 
+
     <SchematicResponse>
       ${message.schematicResponse}
     </SchematicResponse>
 
+    Do not add or remove any information, only improve and correct the language and complete the sentences of the schematic response with the information on the original email.
+    
+    `;
+  } else {
+    responsePrompt += `
+
+    Generate a professional email response based on the original email and user's intent.
+
     `;
   }
+
+  console.log(responsePrompt);
 
   const response = await aiService.callAI(settings.aiProvider, settings.apiKey, responsePrompt, responseInstructions, {
     model: settings.model,
