@@ -601,8 +601,6 @@ async function handleResponseGeneration(message, sendResponse) {
     `;
   }
 
-  console.log(responsePrompt);
-
   const response = await aiService.callAI(settings.aiProvider, settings.apiKey, responsePrompt, responseInstructions, {
     model: settings.model,
     maxTokens: settings.maxTokens,
