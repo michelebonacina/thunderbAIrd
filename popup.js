@@ -277,13 +277,15 @@ class ComposePopup {
       statusDiv.textContent = message;
       statusDiv.className = `status-message ${type}`;
 
-      // Clear status after 3 seconds
-      setTimeout(() => {
-        if (statusDiv.textContent === message) {
-          statusDiv.textContent = '';
-          statusDiv.className = 'status-message';
-        }
-      }, 3000);
+      // Only auto-clear non-loading statuses after 3 seconds
+      if (type !== 'loading') {
+        setTimeout(() => {
+          if (statusDiv.textContent === message) {
+            statusDiv.textContent = '';
+            statusDiv.className = 'status-message';
+          }
+        }, 3000);
+      }
     }
   }
 }
