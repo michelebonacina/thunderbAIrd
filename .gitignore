@@ -49,3 +49,7 @@ lerna-debug.log*
 
 # Test results
 **/test-results/**
+
+# Personal
+.kilocode
+.kilo
