@@ -206,9 +206,9 @@ class ComposeAIAssistant {
       } else {
         if (hasSeparator) {
           if (details.isPlainText) {
-            document.body.innerText = document.body.innerText.replace(/#STOP#.*/, '\n\n' + response.response + '\n\n');
+            document.body.innerText = document.body.innerText.replace('#STOP#', '\n\n' + response.response + '\n\n');
           } else {
-            document.body.innerHTML = document.body.innerHTML.replace(/#STOP#.*/, '<p>' + response.response + '</p>');
+            document.body.innerHTML = document.body.innerHTML.replace('#STOP#', '<p>' + response.response + '</p>');
           }
         } else {
           if (details.isPlainText) {
