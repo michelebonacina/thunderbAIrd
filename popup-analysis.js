@@ -236,6 +236,7 @@ class MessageAnalysisPopup {
       return;
     }
 
+    await this.resetStoredData();
     this.showStatus('Analyzing sentiment...', 'loading');
 
     try {
@@ -264,6 +265,7 @@ class MessageAnalysisPopup {
       return;
     }
 
+    await this.resetStoredData();
     this.showStatus('Summarizing message...', 'loading');
     try {
       const response = await browser.runtime.sendMessage({
@@ -291,6 +293,7 @@ class MessageAnalysisPopup {
       return;
     }
 
+    await this.resetStoredData();
     this.showStatus('Extracting tasks...', 'loading');
 
     try {
@@ -320,6 +323,7 @@ class MessageAnalysisPopup {
       return;
     }
 
+    await this.resetStoredData();
     this.showStatus('Generating reply...', 'loading');
 
     try {
