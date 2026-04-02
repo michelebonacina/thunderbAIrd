@@ -14,11 +14,11 @@ class OptionsManager {
       maxTokens: 500,
       temperature: 0.7,
       language: 'auto',
-      autoAnalyze: true,
-      smartCompose: true,
+      autoAnalyze: false,
+      smartCompose: false,
       autoReply: false,
-      taskExtraction: true,
-      sentimentAnalysis: true,
+      taskExtraction: false,
+      sentimentAnalysis: false,
       debugMode: false,
     };
     this.providers = [];
@@ -215,6 +215,12 @@ class OptionsManager {
     const footerVersion = document.getElementById('app-version');
     if (footerVersion) {
       footerVersion.textContent = `Thunderbird AI Assistant v${APP_VERSION}`;
+    }
+
+    // Show development section only for pre-release versions
+    const devSection = document.getElementById('development-section');
+    if (devSection) {
+      devSection.style.display = APP_VERSION.endsWith('-pre') ? 'block' : 'none';
     }
   }
 
