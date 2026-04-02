@@ -1,6 +1,9 @@
 // Thunderbird AI Assistant - Compose Window Content Script (Manifest V2)
 // Integrates AI assistance into the email compose window
 
+const OUTPUT_FORMAT_HTML = 'FULL HTML email—use <br> for line breaks, <b> for bold if needed, but keep simple.';
+const OUTPUT_FORMAT_PLAIN_TEXT = 'PLAIN TEXT only—no HTML tags, <br>, or markup. Use line breaks for paragraphs.';
+
 class ComposeAIAssistant {
   constructor() {
     this.isInitialized = false;
@@ -198,7 +201,7 @@ class ComposeAIAssistant {
         },
         ...(hasSeparator && { schematicResponse }),
         intent: 'Improve the writing quality, clarity, and professionalism of this email',
-        outputFormat: details.isPlainText ? 'plain text' : 'HTML',
+        outputFormat: details.isPlainText ? OUTPUT_FORMAT_PLAIN_TEXT : OUTPUT_FORMAT_HTML,
       });
 
       if (response.error) {
