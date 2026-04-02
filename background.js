@@ -90,8 +90,7 @@ class AIService {
     }
 
     try {
-      const testInstructions = '';
-      const testPrompt = 'Hello, this is a connection test. Please respond with #Connection successful#.';
+      const { instructions: testInstructions, prompt: testPrompt } = await loadPrompt('testConnection');
       const response = await this.callAI(settings.aiProvider, settings.apiKey, testPrompt, testInstructions, {
         model: settings.model,
         maxTokens: settings.maxTokens,
@@ -324,6 +323,41 @@ class AIService {
 // Initialize AI service
 const aiService = new AIService();
 
+// Prompt file cache
+const promptCache = {};
+
+/**
+ * Loads a prompt markdown file and extracts Instructions and Prompt sections.
+ * @param {string} name - prompt filename without extension
+ * @returns {{instructions: string, prompt: string}}
+ */
+async function loadPrompt(name) {
+  if (!promptCache[name]) {
+    const response = await fetch(`prompts/${name}.md`);
+    const text = await response.text();
+    const instructionsMatch = text.match(/## Instructions\n([\s\S]*?)(?=\n## Prompt)/);
+    const promptMatch = text.match(/## Prompt\n([\s\S]*)/);
+    promptCache[name] = {
+      instructions: instructionsMatch ? instructionsMatch[1] : '',
+      prompt: promptMatch ? promptMatch[1].trimEnd() : '',
+    };
+  }
+  return promptCache[name];
+}
+
+/**
+ * Replaces {{variable}} placeholders in a string with values from a data object.
+ * @param {string} template - template string with {{var}} placeholders
+ * @param {object} data - key-value pairs for replacement
+ * @returns {string}
+ */
+function replaceVars(template, data) {
+  return template.replace(/\{\{(\w+(?:\.\w+)*)\}\}/g, (match, key) => {
+    const value = key.split('.').reduce((obj, k) => obj?.[k], data);
+    return value !== undefined ? String(value) : match;
+  });
+}
+
 // Extension installation and setup
 browser.runtime.onInstalled.addListener(async (details) => {
   if (details.reason === 'install') {
@@ -477,34 +511,9 @@ async function handleEmailAnalysis(message, sendResponse) {
     sendResponse({ error: 'API key not configured' });
     return;
   }
-  const analysisInstructions = `
-  Analyze this email and return a JSON object with the specified format. 
-  Answer only with the JSON object, no other text. 
-  Write JSON values using STRCTLY the same language as the email body.
-  `;
-
-  const analysisPrompt = `
-Analyze this email for:
-1. Sentiment (positive, negative, neutral)
-2. Urgency level (low, medium, high)
-3. Key topics or action items
-4. Suggested response type
-
-<EmailContent>
-<From>${message.email.from}</From>
-<Subject>${message.email.subject}</Subject>
-<Body>${message.email.body}</Body>
-</EmailContent>
-
-Provide a concise analysis in JSON format:
-{
-  "sentiment": "...",
-  "urgency": "...",
-  "topics": ["..."],
-  "actionItems": ["..."],
-  "responseType": "..."
-}
-`;
+  const tmpl = await loadPrompt('handleEmailAnalysis');
+  const analysisInstructions = tmpl.instructions;
+  const analysisPrompt = replaceVars(tmpl.prompt, message);
 
   const analysis = await aiService.callAI(settings.aiProvider, settings.apiKey, analysisPrompt, analysisInstructions, {
     model: settings.model,
@@ -523,23 +532,9 @@ async function handleEmailSummarization(message, sendResponse) {
     sendResponse({ error: 'API key not configured' });
     return;
   }
-  const summarizationInstructions = `
-    Summarise this email and return a short description. 
-    Answer only with the description, no other text. 
-    Write the description using STRCTLY the same language as the email body.
-  `;
-
-  const summarizationPrompt = `
-    Summarise the following email in third person (referring to both sender and recipient) in no more than 50 words. 
-    Ignore greetings, pleasantries, and closing formulas. 
-    Focus only on key information and required actions. 
-    If needed you can use bullets points to be more concise. 
-    You have to STRICTLY use the same language used in the mail message. 
-
-    <EmailBody>
-    ${message.email.body}
-    </EmailBody>
-  `;
+  const tmpl = await loadPrompt('handleEmailSummarization');
+  const summarizationInstructions = tmpl.instructions;
+  const summarizationPrompt = replaceVars(tmpl.prompt, message);
 
   const summarization = await aiService.callAI(settings.aiProvider, settings.apiKey, summarizationPrompt, summarizationInstructions, {
     model: settings.model,
@@ -558,48 +553,10 @@ async function handleResponseGeneration(message, sendResponse) {
     sendResponse({ error: 'API key not configured' });
     return;
   }
-  const responseInstructions = `
-    Write a short, complete reply to the following email. 
-    Keep the tone calm, composed and appropriate even if the original is not. Be professional and courteous.
-    Match the ${message.schematicResponse ? 'provided schematic response' : 'original email’s'} tone, style, grammatical person, and language exactly.
-
-    Address all key points clearly and concisely.
-    Write the response using STRCTLY the same language as the ${message.schematicResponse ? 'provided schematic response' : 'original email body'}.
-    Format the response as ${message.outputFormat || 'HTML'}.
-
-  `;
-
-  let responsePrompt = `
-    Here is the original email you are replying to:
-  
-    <OriginalEmail>
-      <From>${message.email.from}</From>
-      <Subject>${message.email.subject}</Subject>
-      <Body>${message.email.body}</Body>
-    </OriginalEmail>
-
-    User's intent: ${message.intent || 'Respond professionally'}
-
-  `;
-
-  if (message.schematicResponse) {
-    responsePrompt += `
-    Use the following schematic response as a guide to complete the response. 
-
-    <SchematicResponse>
-      ${message.schematicResponse}
-    </SchematicResponse>
-
-    Do not add or remove any information, only improve and correct the language and complete the sentences of the schematic response with the information on the original email.
-    
-    `;
-  } else {
-    responsePrompt += `
-
-    Generate a professional email response based on the original email and user's intent.
-
-    `;
-  }
+  const promptName = message.schematicResponse ? 'handleResponseGenerationSchematic' : 'handleResponseGeneration';
+  const tmpl = await loadPrompt(promptName);
+  const responseInstructions = replaceVars(tmpl.instructions, message);
+  const responsePrompt = replaceVars(tmpl.prompt, message);
 
   const response = await aiService.callAI(settings.aiProvider, settings.apiKey, responsePrompt, responseInstructions, {
     model: settings.model,
@@ -618,23 +575,9 @@ async function handleEmailCompletion(message, sendResponse) {
     sendResponse({ error: 'API key not configured' });
     return;
   }
-  const completionInstructions = ``;
-
-  const completionPrompt = `
-Complete this email draft based on the partial content provided.
-
-Partial email:
-${message.partialContent}
-
-Context: ${message.context || 'Professional email'}
-
-Complete the email in a natural, professional manner that:
-- Maintains the existing tone
-- Flows logically from the partial content
-- Is appropriate for the context
-
-Completed email:
-`;
+  const tmpl = await loadPrompt('handleEmailCompletion');
+  const completionInstructions = tmpl.instructions;
+  const completionPrompt = replaceVars(tmpl.prompt, message);
 
   const completion = await aiService.callAI(settings.aiProvider, settings.apiKey, completionPrompt, completionInstructions, {
     model: settings.model,
@@ -653,34 +596,9 @@ async function handleAnalyzeDraft(message, sendResponse) {
     sendResponse({ error: 'API key not configured' });
     return;
   }
-  const analysisInstructions = `
-  Analyze this email draft and return a JSON object with the specified format. 
-  Answer only with the JSON object, no other text. 
-  Write JSON values using STRICTLY the same language as the email body.
-  `;
-
-  const analysisPrompt = `
-Analyze this email draft for:
-1. Overall quality (1-10)
-2. Clarity (1-10)
-3. Tone appropriateness
-4. Grammar issues
-5. Suggested improvements
-
-<EmailDraft>
-<Subject>${message.subject || ''}</Subject>
-<Body>${message.content || ''}</Body>
-</EmailDraft>
-
-Provide a concise analysis in JSON format:
-{
-  "overallQuality": "...",
-  "clarity": "...",
-  "tone": "...",
-  "grammarIssues": ["..."],
-  "suggestions": ["..."]
-}
-`;
+  const tmpl = await loadPrompt('handleAnalyzeDraft');
+  const analysisInstructions = tmpl.instructions;
+  const analysisPrompt = replaceVars(tmpl.prompt, message);
 
   const analysis = await aiService.callAI(settings.aiProvider, settings.apiKey, analysisPrompt, analysisInstructions, {
     model: settings.model,
@@ -699,24 +617,9 @@ async function handleImproveWriting(message, sendResponse) {
     sendResponse({ error: 'API key not configured' });
     return;
   }
-  const improvementInstructions = `
-  Improve the writing quality, clarity, and professionalism of this email. 
-  Maintain the original intent and meaning. 
-  Write the improved version using STRICTLY the same language as the original content.
-  `;
-
-  const improvementPrompt = `
-Improve the following email draft for:
-- Clarity and conciseness
-- Professional tone
-- Grammar and spelling
-- Overall readability
-
-Original email:
-${message.content}
-
-Improved email:
-`;
+  const tmpl = await loadPrompt('handleImproveWriting');
+  const improvementInstructions = tmpl.instructions;
+  const improvementPrompt = replaceVars(tmpl.prompt, message);
 
   const improvement = await aiService.callAI(settings.aiProvider, settings.apiKey, improvementPrompt, improvementInstructions, {
     model: settings.model,
@@ -735,20 +638,9 @@ async function handleAdjustTone(message, sendResponse) {
     sendResponse({ error: 'API key not configured' });
     return;
   }
-  const toneInstructions = `
-  Adjust the tone of this email to better match the desired tone. 
-  Maintain the original content and meaning. 
-  Write the adjusted version using STRICTLY the same language as the original content.
-  `;
-
-  const tonePrompt = `
-Adjust the tone of the following email to be more ${message.tone || 'professional'}.
-
-Original email:
-${message.content}
-
-Adjusted email:
-`;
+  const tmpl = await loadPrompt('handleAdjustTone');
+  const toneInstructions = tmpl.instructions;
+  const tonePrompt = replaceVars(tmpl.prompt, message);
 
   const adjusted = await aiService.callAI(settings.aiProvider, settings.apiKey, tonePrompt, toneInstructions, {
     model: settings.model,

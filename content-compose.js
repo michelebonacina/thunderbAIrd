@@ -183,10 +183,10 @@ class ComposeAIAssistant {
         return;
       }
 
-      const stopIndex = content.indexOf('#IMPROVE#');
+      const stopIndex = content.indexOf('##@@##');
       const hasSeparator = stopIndex !== -1;
       const schematicResponse = hasSeparator ? content.substring(0, stopIndex).trim() : undefined;
-      const emailBody = hasSeparator ? content.substring(stopIndex + '#IMPROVE#'.length).trim() : content;
+      const emailBody = hasSeparator ? content.substring(stopIndex + '##@@##'.length).trim() : content;
 
       const response = await browser.runtime.sendMessage({
         action: 'generateResponse',
@@ -206,9 +206,9 @@ class ComposeAIAssistant {
       } else {
         if (hasSeparator) {
           if (details.isPlainText) {
-            document.body.innerText = document.body.innerText.replace('#IMPROVE#', '\n\n' + response.response + '\n\n');
+            document.body.innerText = document.body.innerText.replace('##@@##', '\n\n' + response.response + '\n\n');
           } else {
-            document.body.innerHTML = document.body.innerHTML.replace('#IMPROVE#', '<p>' + response.response + '</p>');
+            document.body.innerHTML = document.body.innerHTML.replace('##@@##', '<p>' + response.response + '</p>');
           }
         } else {
           if (details.isPlainText) {
