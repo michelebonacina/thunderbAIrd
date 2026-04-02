@@ -1,4 +1,4 @@
-// Thunderbird AI Assistant - Compose Window Content Script (Manifest V2)
+// Thunderbird AI Assistant - Compose Window Content Script
 // Integrates AI assistance into the email compose window
 
 const OUTPUT_FORMAT_HTML = 'FULL HTML email—use <br> for line breaks, <b> for bold if needed, but keep simple.';
@@ -19,7 +19,7 @@ class ComposeAIAssistant {
       await this.waitForComposeWindow();
       this.setupEventListeners();
       this.isInitialized = true;
-      console.log('AI Compose Assistant initialized (Manifest V2)');
+      console.log('AI Compose Assistant initialized ');
     } catch (error) {
       console.error('Failed to initialize AI Compose Assistant:', error);
     }

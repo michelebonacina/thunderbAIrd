@@ -1,4 +1,4 @@
-/* Thunderbird AI Assistant - Compose Window Content Styles (Manifest V2) */
+/* Thunderbird AI Assistant - Compose Window Content Styles  */
 
 /* AI Assistant Panel */
 #ai-assistant-panel {
@@ -300,5 +300,4 @@
   .ai-actions {
     grid-template-columns: 1fr;
   }
-
 }

@@ -1,4 +1,4 @@
-// Thunderbird AI Assistant - Background Script (Manifest V2)
+// Thunderbird AI Assistant - Background Script
 // Handles AI API communication and extension management
 
 class AIService {
@@ -757,4 +757,4 @@ if (typeof browser !== 'undefined' && browser.compose) {
   }
 }
 
-console.log('Thunderbird AI Assistant background script loaded (Manifest V2)');
+console.log('Thunderbird AI Assistant background script loaded ');

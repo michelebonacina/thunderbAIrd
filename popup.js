@@ -1,4 +1,4 @@
-// Thunderbird AI Assistant - Compose Popup Script (Manifest V2)
+// Thunderbird AI Assistant - Compose Popup Script
 // Handles the compose window popup interface
 
 class ComposePopup {
@@ -158,13 +158,9 @@ class ComposePopup {
     const sentimentClass = `sentiment-${sentiment.toLowerCase()}`;
     const urgencyClass = `urgency-${urgency.toLowerCase()}`;
 
-    const topicsHtml = topics.length
-      ? `<ul>${topics.map((t) => `<li>${t}</li>`).join('')}</ul>`
-      : '<p>N/A</p>';
+    const topicsHtml = topics.length ? `<ul>${topics.map((t) => `<li>${t}</li>`).join('')}</ul>` : '<p>N/A</p>';
 
-    const actionItemsHtml = actionItems.length
-      ? `<ul>${actionItems.map((a) => `<li>${a}</li>`).join('')}</ul>`
-      : '<p>N/A</p>';
+    const actionItemsHtml = actionItems.length ? `<ul>${actionItems.map((a) => `<li>${a}</li>`).join('')}</ul>` : '<p>N/A</p>';
 
     contentDiv.innerHTML = `
       <div class="analysis-item">

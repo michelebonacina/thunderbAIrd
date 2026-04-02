@@ -1,4 +1,4 @@
-// Thunderbird AI Assistant - Message Analysis Popup Script (Manifest V2)
+// Thunderbird AI Assistant - Message Analysis Popup Script
 // Handles the message analysis popup interface
 
 class MessageAnalysisPopup {

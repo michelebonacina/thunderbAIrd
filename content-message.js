@@ -1,4 +1,4 @@
-// Thunderbird AI Assistant - Message Display Content Script (Manifest V2)
+// Thunderbird AI Assistant - Message Display Content Script
 // Integrates AI analysis into the email reading window
 
 class MessageAIAssistant {
@@ -18,7 +18,7 @@ class MessageAIAssistant {
       this.setupEventListeners();
       this.extractMessageInfo();
       this.isInitialized = true;
-      console.log('AI Message Assistant initialized (Manifest V2)');
+      console.log('AI Message Assistant initialized ');
     } catch (error) {
       console.error('Failed to initialize AI Message Assistant:', error);
     }

@@ -1,4 +1,4 @@
-// Thunderbird AI Assistant - Options Page Script (Manifest V2)
+// Thunderbird AI Assistant - Options Page Script
 // Handles the options page functionality
 
 class OptionsManager {

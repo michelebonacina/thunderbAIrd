@@ -1,4 +1,4 @@
-# Icons for Thunderbird AI Assistant (Manifest V2)
+# Icons for Thunderbird AI Assistant
 
 This directory contains the icon files for the Thunderbird AI Assistant extension using Manifest V2.
 
@@ -7,7 +7,7 @@ This directory contains the icon files for the Thunderbird AI Assistant extensio
 The following icon sizes are required for the extension:
 
 - `icon-16.png` - 16x16 pixels
-- `icon-32.png` - 32x32 pixels  
+- `icon-32.png` - 32x32 pixels
 - `icon-48.png` - 48x48 pixels
 - `icon-128.png` - 128x128 pixels
 
@@ -17,7 +17,7 @@ Icons should follow these design principles for Manifest V2 compatibility:
 
 1. **Theme**: AI/technology theme with email/messaging elements
 2. **Style**: Modern, clean, and professional
-3. **Colors**: 
+3. **Colors**:
    - Primary: Purple/blue gradient (#667eea to #764ba2)
    - Secondary: Green for success (#28a745)
    - Background: White or transparent
@@ -30,6 +30,7 @@ Icons should follow these design principles for Manifest V2 compatibility:
 ## Manifest V2 Specific Requirements
 
 For Manifest V2, ensure icons:
+
 - Are in PNG format
 - Have transparent backgrounds where appropriate
 - Are properly sized for each dimension
@@ -57,6 +58,7 @@ Once you have the icon files, place them in this directory. The extension will a
 ## Testing
 
 Test the icons in different contexts:
+
 - Extension toolbar
 - Compose window button
 - Message display button

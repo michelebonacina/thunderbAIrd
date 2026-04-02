@@ -1,4 +1,4 @@
-# Thunderbird AI Assistant (Manifest V2)
+# Thunderbird AI Assistant
 
 A powerful Mozilla Thunderbird Add-On that integrates AI support for email analysis and composition using Manifest V2. This extension helps users analyze incoming emails and compose intelligent responses using advanced AI models.
 
@@ -384,7 +384,7 @@ Enable debug mode in options to:
 
 ## Changelog
 
-### Version 1.0.0 (Manifest V2)
+### Version 1.0.0
 
 - Initial Manifest V2 release
 - Support for Ollama, OpenAI, Anthropic, and Google AI
