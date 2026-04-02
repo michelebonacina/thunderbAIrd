@@ -90,7 +90,7 @@ class AIService {
     }
 
     try {
-      const { instructions: testInstructions, prompt: testPrompt } = await loadPrompt('testConnection');
+      const { instructions: testInstructions, prompt: testPrompt } = await loadPrompt('CheckConnection');
       const response = await this.callAI(settings.aiProvider, settings.apiKey, testPrompt, testInstructions, {
         model: settings.model,
         maxTokens: settings.maxTokens,
@@ -511,7 +511,7 @@ async function handleEmailAnalysis(message, sendResponse) {
     sendResponse({ error: 'API key not configured' });
     return;
   }
-  const tmpl = await loadPrompt('handleEmailAnalysis');
+  const tmpl = await loadPrompt('EmailAnalysis');
   const analysisInstructions = tmpl.instructions;
   const analysisPrompt = replaceVars(tmpl.prompt, message);
 
@@ -532,7 +532,7 @@ async function handleEmailSummarization(message, sendResponse) {
     sendResponse({ error: 'API key not configured' });
     return;
   }
-  const tmpl = await loadPrompt('handleEmailSummarization');
+  const tmpl = await loadPrompt('EmailSummarization');
   const summarizationInstructions = tmpl.instructions;
   const summarizationPrompt = replaceVars(tmpl.prompt, message);
 
@@ -553,7 +553,7 @@ async function handleResponseGeneration(message, sendResponse) {
     sendResponse({ error: 'API key not configured' });
     return;
   }
-  const promptName = message.schematicResponse ? 'handleResponseGenerationSchematic' : 'handleResponseGeneration';
+  const promptName = message.schematicResponse ? 'ResponseGenerationSchematic' : 'ResponseGeneration';
   const tmpl = await loadPrompt(promptName);
   const responseInstructions = replaceVars(tmpl.instructions, message);
   const responsePrompt = replaceVars(tmpl.prompt, message);
@@ -575,7 +575,7 @@ async function handleEmailCompletion(message, sendResponse) {
     sendResponse({ error: 'API key not configured' });
     return;
   }
-  const tmpl = await loadPrompt('handleEmailCompletion');
+  const tmpl = await loadPrompt('EmailCompletion');
   const completionInstructions = tmpl.instructions;
   const completionPrompt = replaceVars(tmpl.prompt, message);
 
@@ -596,7 +596,7 @@ async function handleAnalyzeDraft(message, sendResponse) {
     sendResponse({ error: 'API key not configured' });
     return;
   }
-  const tmpl = await loadPrompt('handleAnalyzeDraft');
+  const tmpl = await loadPrompt('AnalyzeDraft');
   const analysisInstructions = tmpl.instructions;
   const analysisPrompt = replaceVars(tmpl.prompt, message);
 
@@ -617,7 +617,7 @@ async function handleImproveWriting(message, sendResponse) {
     sendResponse({ error: 'API key not configured' });
     return;
   }
-  const tmpl = await loadPrompt('handleImproveWriting');
+  const tmpl = await loadPrompt('ImproveWriting');
   const improvementInstructions = tmpl.instructions;
   const improvementPrompt = replaceVars(tmpl.prompt, message);
 
@@ -638,7 +638,7 @@ async function handleAdjustTone(message, sendResponse) {
     sendResponse({ error: 'API key not configured' });
     return;
   }
-  const tmpl = await loadPrompt('handleAdjustTone');
+  const tmpl = await loadPrompt('AdjustTone');
   const toneInstructions = tmpl.instructions;
   const tonePrompt = replaceVars(tmpl.prompt, message);
 
