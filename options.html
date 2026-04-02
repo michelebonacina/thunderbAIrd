@@ -93,6 +93,7 @@
             <small class="form-help">Controls randomness in AI responses (0 = deterministic, 1 = creative)</small>
           </div>
 
+          <!-- TODO MIC implementa language select
           <div class="form-group">
             <label for="language-select">Response Language</label>
             <select id="language-select" class="form-control">
@@ -108,9 +109,11 @@
             </select>
             <small class="form-help">Language for AI-generated responses</small>
           </div>
+          -->
         </section>
 
         <!-- Feature Toggles -->
+        <!-- TODO MIC implement Feature
         <section class="config-section">
           <h2>Features</h2>
 
@@ -161,7 +164,7 @@
             </div>
           </div>
         </section>
-
+        -->
         <!-- Privacy & Security -->
         <section class="config-section">
           <h2>Privacy & Security</h2>
@@ -182,8 +185,11 @@
               <p>Check your AI provider's privacy policy for information about how they handle your data.</p>
             </div>
           </div>
+        </section>
 
-          <div class="form-group">
+        <section class="config-section">
+          <h2>Development</h2>
+          <div class="toggle-item">
             <label class="toggle-label">
               <input type="checkbox" id="debug-mode-toggle" />
               <span class="toggle-slider"></span>
@@ -229,8 +235,8 @@
           <div class="provider-info">
             <h4>Ollama (Local)</h4>
             <p>
-              Ollama runs locally on your machine. Make sure Ollama is installed and running at <code>http://localhost:11434</code>. No API key
-              required.
+              Ollama runs locally on your machine. Make sure Ollama is installed and running at <code>http://localhost:11434</code> or on a specified
+              custom URL. No API key required.
             </p>
             <p>Visit <a href="https://ollama.ai/" target="_blank">ollama.ai</a> for installation instructions.</p>
           </div>
