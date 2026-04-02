@@ -1,6 +1,8 @@
 // Thunderbird AI Assistant - Options Page Script
 // Handles the options page functionality
 
+const APP_VERSION = '1.0.0';
+
 class OptionsManager {
   constructor() {
     this.settings = {};
@@ -208,6 +210,12 @@ class OptionsManager {
         toggle.checked = this.settings[settingName];
       }
     });
+
+    // Update footer version
+    const footerVersion = document.getElementById('app-version');
+    if (footerVersion) {
+      footerVersion.textContent = `Thunderbird AI Assistant v${APP_VERSION}`;
+    }
   }
 
   async updateModelOptions(provider) {
@@ -512,7 +520,7 @@ class OptionsManager {
 
   exportSettings() {
     const exportData = {
-      version: '1.0.0',
+      version: APP_VERSION,
       manifestVersion: 2,
       timestamp: new Date().toISOString(),
       settings: { ...this.settings, apiKey: '' }, // Don't export API key
