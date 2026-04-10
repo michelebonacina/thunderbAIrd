@@ -57,5 +57,6 @@ build/
 .kilo
 *.md
 !README.md
-*.ps1
+start.ps1
+start.env
 .nvmrc
