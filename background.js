@@ -108,6 +108,11 @@ class AIService {
     return this.connectionTestResult;
   }
 
+  /**
+   * Builds a cache key for connection test settings.
+   * @param {object} settings connection settings object
+   * @returns {string}
+   */
   _getSettingsKey(settings) {
     return `${settings.aiProvider}:${settings.model}:${settings.customUrl || ''}`;
   }
@@ -190,6 +195,15 @@ class AIService {
     return models[provider] || models.openai;
   }
 
+  /**
+   * Sends a prompt to the selected AI provider and normalizes the response.
+   * @param {string} provider provider identifier
+   * @param {string} apiKey provider api key
+   * @param {string} prompt user prompt
+   * @param {string} instructions system instructions
+   * @param {object} options request options
+   * @returns {Promise<object>}
+   */
   async callAI(provider, apiKey, prompt, instructions, options = {}) {
     try {
       const config = this.providers[provider];
@@ -197,6 +211,7 @@ class AIService {
         throw new Error(`Unsupported AI provider: ${provider}`);
       }
 
+      // build provider-specific request payload
       let requestBody;
 
       if (provider === 'ollama') {
@@ -239,9 +254,11 @@ class AIService {
         };
       }
 
+      // resolve endpoint using custom URL only for providers that allow manual base URL
       const baseUrl = options.customUrl && config.manualUrl ? options.customUrl : config.baseUrl;
       const apiPath = config.apiPath;
       const url = provider === 'google' ? `${baseUrl}${apiPath}?key=${apiKey}` : `${baseUrl}${apiPath}`;
+      // execute provider request
       const response = await fetch(url, {
         method: 'POST',
         headers: config.headers(apiKey),
@@ -266,9 +283,10 @@ class AIService {
         throw new Error(`AI API error: ${response.status} ${responseError}`);
       }
 
+      // parse successful response body
       const data = await response.json();
 
-      // Extract response text based on provider
+      // normalize response shape across providers
       let responseObject = {};
       if (provider === 'ollama') {
         responseObject.text = data.response || '';
