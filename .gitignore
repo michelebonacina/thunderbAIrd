@@ -50,6 +50,12 @@ lerna-debug.log*
 # Test results
 **/test-results/**
 
+# Build application
+build/
+
 # Personal
-.kilocode
 .kilo
+*.md
+!README.md
+*.ps1
+.nvmrc
