@@ -62,10 +62,49 @@ class OptionsManager {
   async loadSettings() {
     return new Promise((resolve) => {
       browser.runtime.sendMessage({ action: 'getSettings' }, (response) => {
-        this.settings = { ...this.defaultSettings, ...(response.settings || {}) };
+        this.settings = this.getSanitizedSettings({ ...this.defaultSettings, ...(response.settings || {}) });
         resolve();
       });
     });
+  }
+
+  /**
+   * Sanitizes settings by removing properties that shouldn't be saved
+   * @param {*} settings settings to be sanitized
+   * @returns sanitized settings
+   */
+  getSanitizedSettings(settings) {
+    const sanitized = { ...settings };
+
+    if (sanitized.aiProvider === 'openrouter') {
+      sanitized.customUrl = null;
+    }
+
+    return sanitized;
+  }
+
+  /**
+   * Gets the effective custom URL based on the current provider
+   * @param {string} provider - The provider to check (defaults to current provider)
+   * @returns {string|null} The custom URL or null if not applicable
+   */
+  getEffectiveCustomUrl(provider = this.settings.aiProvider) {
+    return provider === 'openrouter' ? null : this.settings.customUrl;
+  }
+
+  /**
+   * Gets the settings object ready for saving
+   * @returns {Object} The settings object with sensitive data removed
+   */
+  getSettingsForSave() {
+    return this.getSanitizedSettings(this.settings);
+  }
+
+  syncCustomUrlInput() {
+    const customUrlInput = document.getElementById('custom-url-input');
+    if (customUrlInput) {
+      customUrlInput.value = this.settings.customUrl || '';
+    }
   }
 
   setupEventListeners() {
@@ -166,10 +205,7 @@ class OptionsManager {
     }
 
     // Update custom URL
-    const customUrlInput = document.getElementById('custom-url-input');
-    if (customUrlInput) {
-      customUrlInput.value = this.settings.customUrl || '';
-    }
+    this.syncCustomUrlInput();
     this.updateCustomUrlVisibility(this.settings.aiProvider);
 
     // Update range sliders
@@ -231,38 +267,11 @@ class OptionsManager {
     // Clear existing options
     modelSelect.innerHTML = '';
 
-    // Add provider-specific models
-    const models = {
-      openai: [
-        { value: 'gpt-5-nano-2025-08-07', text: 'GPT-5 nano' },
-        { value: 'gpt-5-mini-2025-08-07', text: 'GPT-5 mini' },
-        { value: 'gpt-5.1-2025-11-13', text: 'GPT-5.1' },
-      ],
-      openrouter: [
-        { value: 'nvidia/nemotron-3-nano-30b-a3b:free', text: 'Nemotron 3 Nano 30B A3B (free)' },
-        { value: 'stepfun/step-3.5-flash:free', text: 'Step 3.5 Flash (free)' },
-        { value: 'openai/gpt-4.1', text: 'GPT-4.1' },
-        { value: 'openai/gpt-4.1-mini', text: 'GPT-4.1 mini' },
-        { value: 'openai/gpt-4.1-nano', text: 'GPT-4.1 nano' },
-        { value: 'anthropic/claude-sonnet-4-6', text: 'Claude Sonnet 4.6' },
-        { value: 'anthropic/claude-haiku-4-5-20251001', text: 'Claude Haiku 4.5' },
-        { value: 'google/gemini-2.0-flash-001', text: 'Gemini 2.0 Flash' },
-        { value: 'meta-llama/llama-3.3-70b-instruct', text: 'Llama 3.3 70B' },
-        { value: 'deepseek/deepseek-chat', text: 'DeepSeek Chat' },
-      ],
-      anthropic: [
-        { value: 'claude-haiku-4-5-20251001', text: 'Claude Haiku 4.5' },
-        { value: 'claude-sonnet-4-6', text: 'Claude Sonnet 4.6' },
-      ],
-      google: [
-        { value: 'gemini-pro', text: 'Gemini Pro' },
-        { value: 'gemini-pro-vision', text: 'Gemini Pro Vision' },
-      ],
-    };
+    // Providers that need dynamic model fetching
+    const dynamicProviders = ['ollama', 'openrouter'];
+    let providerModels = [];
 
-    let providerModels;
-
-    if (provider === 'ollama') {
+    if (dynamicProviders.includes(provider)) {
       // Show loading state while fetching
       const loadingOption = document.createElement('option');
       loadingOption.value = '';
@@ -275,7 +284,7 @@ class OptionsManager {
           action: 'getAIModels',
           provider: provider,
           apiKey: this.settings.apiKey,
-          customUrl: this.settings.customUrl,
+          customUrl: this.getEffectiveCustomUrl(provider),
         });
 
         if (response.error) {
@@ -285,11 +294,27 @@ class OptionsManager {
         providerModels = response.models;
         modelSelect.innerHTML = '';
       } catch (error) {
-        console.warn('Failed to fetch Ollama models:', error);
+        console.warn(`Failed to fetch ${provider} models:`, error);
         providerModels = [{ value: 'error', text: 'Error loading models' }];
         modelSelect.innerHTML = '';
       }
     } else {
+      // Use static model list for other providers
+      const models = {
+        openai: [
+          { value: 'gpt-5-nano-2025-08-07', text: 'GPT-5 nano' },
+          { value: 'gpt-5-mini-2025-08-07', text: 'GPT-5 mini' },
+          { value: 'gpt-5.1-2025-11-13', text: 'GPT-5.1' },
+        ],
+        anthropic: [
+          { value: 'claude-haiku-4-5-20251001', text: 'Claude Haiku 4.5' },
+          { value: 'claude-sonnet-4-6', text: 'Claude Sonnet 4.6' },
+        ],
+        google: [
+          { value: 'gemini-pro', text: 'Gemini Pro' },
+          { value: 'gemini-pro-vision', text: 'Gemini Pro Vision' },
+        ],
+      };
       providerModels = models[provider] || models.openai;
     }
 
@@ -311,24 +336,56 @@ class OptionsManager {
     }
   }
 
+  /**
+   * Updates the provider and handles related UI changes
+   * @param {string} provider - The selected provider
+   */
   async updateProvider(provider) {
     this.settings.aiProvider = provider;
+
+    if (provider === 'openrouter') {
+      this.settings.customUrl = null;
+      this.syncCustomUrlInput();
+    }
+
     this.updateCustomUrlVisibility(provider);
     await this.updateModelOptions(provider);
   }
 
+  /**
+   * Updates the model selection based on the current provider
+   * @param {string} provider - The current provider
+   */
   updateModel(model) {
     this.settings.model = model;
   }
 
+  /**
+   * Updates the API key in settings
+   * @param {*} apiKey - The API key to update
+   */
   updateApiKey(apiKey) {
     this.settings.apiKey = apiKey;
   }
 
+  /**
+   * Updates the custom URL in settings
+   * @param {string} url - The custom URL to update
+   */
   updateCustomUrl(url) {
+    if (this.settings.aiProvider === 'openrouter') {
+      this.settings.customUrl = null;
+      this.syncCustomUrlInput();
+      return;
+    }
+
     this.settings.customUrl = url;
   }
 
+  /**
+   * Updates the visibility of the custom URL input based on the selected provider
+   * @param {*} provider - The provider to check
+   */
   updateCustomUrlVisibility(provider) {
     const customUrlGroup = document.getElementById('custom-url-group');
     const customUrlInput = document.getElementById('custom-url-input');
@@ -338,6 +395,10 @@ class OptionsManager {
       if (show && customUrlInput && !this.settings.customUrl) {
         customUrlInput.value = this.providerUrls[provider] || '';
         this.settings.customUrl = customUrlInput.value;
+      }
+
+      if (!show && customUrlInput) {
+        customUrlInput.value = '';
       }
     }
   }
@@ -362,7 +423,7 @@ class OptionsManager {
         action: 'getAIModels',
         provider: provider,
         apiKey: this.settings.apiKey,
-        customUrl: this.settings.customUrl,
+        customUrl: this.getEffectiveCustomUrl(provider),
       });
 
       if (response.error) {
@@ -469,7 +530,7 @@ class OptionsManager {
     try {
       const response = await browser.runtime.sendMessage({
         action: 'testConnection',
-        settings: this.settings,
+        settings: this.getSettingsForSave(),
       });
 
       if (response.error) {
@@ -498,7 +559,7 @@ class OptionsManager {
     try {
       const response = await browser.runtime.sendMessage({
         action: 'updateSettings',
-        settings: this.settings,
+        settings: this.getSettingsForSave(),
       });
 
       if (response.error) {
@@ -518,7 +579,7 @@ class OptionsManager {
 
   async resetSettings() {
     if (confirm('Are you sure you want to reset all settings to their default values? This will also clear your API key.')) {
-      this.settings = { ...this.defaultSettings };
+      this.settings = this.getSanitizedSettings({ ...this.defaultSettings });
       this.updateUI();
       this.showStatus('Settings reset to defaults', 'info');
     }
@@ -529,7 +590,7 @@ class OptionsManager {
       version: APP_VERSION,
       manifestVersion: 2,
       timestamp: new Date().toISOString(),
-      settings: { ...this.settings, apiKey: '' }, // Don't export API key
+      settings: { ...this.getSettingsForSave(), apiKey: '' }, // Don't export API key
     };
 
     const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
@@ -560,7 +621,7 @@ class OptionsManager {
           if (importData.settings) {
             // Don't import API key for security
             const importedSettings = { ...importData.settings, apiKey: this.settings.apiKey };
-            this.settings = { ...this.defaultSettings, ...importedSettings };
+            this.settings = this.getSanitizedSettings({ ...this.defaultSettings, ...importedSettings });
             this.updateUI();
             this.showStatus('Settings imported successfully', 'success');
           } else {

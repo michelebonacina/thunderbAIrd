@@ -5,19 +5,20 @@
   "description": "AI-powered email analysis and composition assistant for Thunderbird",
   "author": "Michele Bonacina",
   "homepage_url": "https://gitlab.com/michele.bonacina/thunderbaird",
-  "permissions": [
-    "storage",
-    "activeTab",
-    "tabs",
-    "compose",
-    "messagesRead",
-    "messagesModify",
-    "<all_urls>",
-    "http://localhost:11434/*",
-    "https://api.openai.com/*",
-    "https://api.anthropic.com/*",
-    "https://generativelanguage.googleapis.com/*"
-  ],
+   "permissions": [
+     "storage",
+     "activeTab",
+     "tabs",
+     "compose",
+     "messagesRead",
+     "messagesModify",
+     "<all_urls>",
+     "http://localhost:11434/*",
+     "https://api.openai.com/*",
+     "https://api.anthropic.com/*",
+     "https://generativelanguage.googleapis.com/*",
+     "https://openrouter.ai/*"
+   ],
   "background": {
     "scripts": ["background.js"],
     "persistent": false

@@ -1,6 +1,21 @@
 // Thunderbird AI Assistant - Background Script
 // Handles AI API communication and extension management
 
+/**
+ * Sanitizes settings to ensure they're valid for the current configuration.
+ * @param {*} settings settings to be sanitized
+ * @returns sanitized settings
+ */
+function sanitizeSettings(settings = {}) {
+  const sanitized = { ...settings };
+
+  if (sanitized.aiProvider === 'openrouter') {
+    sanitized.customUrl = null;
+  }
+
+  return sanitized;
+}
+
 class AIService {
   constructor() {
     this.providers = {
@@ -140,28 +155,17 @@ class AIService {
 
   /**
    * Return the list of the AI models of a given AI provider
-   * @param {string} provider the choosen provider name
-   * @param {string} customUrl the custom provider url, if provided
+   * @param {string} provider the chosen provider name
+   * @param {string} apiKey the provider API key (required for some providers)
+   * @param {string} customUrl the custom provider URL, if provided
    * @returns the list of the AI models
    */
-  async getAIModels(provider, customUrl) {
+  async getAIModels(provider, apiKey, customUrl) {
     const models = {
       openai: [
         { value: 'gpt-5-nano-2025-08-07', text: 'GPT-5 nano' },
         { value: 'gpt-5-mini-2025-08-07', text: 'GPT-5 mini' },
         { value: 'gpt-5.1-2025-11-13', text: 'GPT-5.1' },
-      ],
-      openrouter: [
-        { value: 'nvidia/nemotron-3-nano-30b-a3b:free', text: 'Nemotron 3 Nano 30B A3B (free)' },
-        { value: 'stepfun/step-3.5-flash:free', text: 'Step 3.5 Flash (free)' },
-        { value: 'openai/gpt-4.1', text: 'GPT-4.1' },
-        { value: 'openai/gpt-4.1-mini', text: 'GPT-4.1 mini' },
-        { value: 'openai/gpt-4.1-nano', text: 'GPT-4.1 nano' },
-        { value: 'anthropic/claude-sonnet-4-6', text: 'Claude Sonnet 4.6' },
-        { value: 'anthropic/claude-haiku-4-5-20251001', text: 'Claude Haiku 4.5' },
-        { value: 'google/gemini-2.0-flash-001', text: 'Gemini 2.0 Flash' },
-        { value: 'meta-llama/llama-3.3-70b-instruct', text: 'Llama 3.3 70B' },
-        { value: 'deepseek/deepseek-chat', text: 'DeepSeek Chat' },
       ],
       anthropic: [
         { value: 'claude-haiku-4-5-20251001', text: 'Claude Haiku 4.5' },
@@ -172,8 +176,8 @@ class AIService {
         { value: 'gemini-pro-vision', text: 'Gemini Pro Vision' },
       ],
     };
-
     if (provider === 'ollama') {
+      // load ollama models from the server
       try {
         const baseUrl = customUrl || this.providers.ollama.baseUrl;
         const url = baseUrl.replace(/\/$/, '') + '/api/tags';
@@ -189,6 +193,40 @@ class AIService {
       } catch (error) {
         console.warn('Failed to fetch Ollama models:', error);
         return [{ value: 'error', text: 'Error loading models' }];
+      }
+    }
+
+    if (provider === 'openrouter') {
+      // load openrouter models from the server
+      try {
+        const baseUrl = this.providers.openrouter.baseUrl;
+        const url = baseUrl.replace(/\/$/, '') + '/models';
+        const headers = apiKey ? { Authorization: `Bearer ${apiKey}` } : {};
+        const response = await fetch(url, { headers });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        const data = await response.json();
+        // OpenRouter returns { data: [{ id: '...', name: '...', description?: '' }] }
+        const modelList = data.data || data.models || [];
+        return modelList
+          .map((model) => ({
+            value: model.id,
+            text: model.name || model.id,
+          }))
+          .sort((a, b) => a.text.localeCompare(b.text));
+      } catch (error) {
+        console.warn('Failed to fetch OpenRouter models, using fallback list:', error);
+        // Fallback static list of popular OpenRouter models (sorted alphabetically)
+        const fallbackModels = [
+          { value: 'anthropic/claude-sonnet-4-6', text: 'Claude Sonnet 4.6' },
+          { value: 'deepseek/deepseek-v3.2', text: 'DeepSeek V3.2' },
+          { value: 'xiaomi/mimo-v2-pro', text: 'MiMo-V2-Pro' },
+          { value: 'anthropic/claude-opus-4.6', text: 'Claude Opus 4.6' },
+          { value: 'minimax/minimax-m2.5', text: 'MiniMax M2.5' },
+          { value: 'openai/gpt-5.4', text: 'GPT-5.4' },
+        ];
+        return fallbackModels;
       }
     }
 
@@ -353,11 +391,11 @@ async function loadPrompt(name) {
   if (!promptCache[name]) {
     const response = await fetch(`prompts/${name}.md`);
     const text = await response.text();
-    const instructionsMatch = text.match(/## Instructions\n([\s\S]*?)(?=\n## Prompt)/);
-    const promptMatch = text.match(/## Prompt\n([\s\S]*)/);
+    const instructionsMatch = text.match(/## Instructions\r?\n([\s\S]*?)(?=\r?\n## Prompt)/);
+    const promptMatch = text.match(/## Prompt\r?\n([\s\S]*)/);
     promptCache[name] = {
-      instructions: instructionsMatch ? instructionsMatch[1] : '',
-      prompt: promptMatch ? promptMatch[1].trimEnd() : '',
+      instructions: instructionsMatch ? instructionsMatch[1].trim() : '',
+      prompt: promptMatch ? promptMatch[1].trim() : '',
     };
   }
   return promptCache[name];
@@ -406,7 +444,6 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
           break;
 
         case 'analyzeEmail':
-          console.log('Handling analyzeEmail action');
           await handleEmailAnalysis(message, sendResponse);
           break;
 
@@ -679,7 +716,7 @@ async function handleTestConnection(settings, sendResponse) {
 // Get AI models handler
 async function handleGetAIModels(provider, apiKey, customUrl, sendResponse) {
   try {
-    const models = await aiService.getAIModels(provider, customUrl);
+    const models = await aiService.getAIModels(provider, apiKey, customUrl);
     sendResponse({ models });
   } catch (error) {
     sendResponse({ error: error.message });
@@ -703,10 +740,11 @@ async function handleGetSettings(sendResponse) {
 }
 
 async function handleUpdateSettings(newSettings, sendResponse) {
-  await browser.storage.sync.set(newSettings);
+  const sanitizedSettings = sanitizeSettings(newSettings);
+  await browser.storage.sync.set(sanitizedSettings);
 
   const connectionSettings = ['aiProvider', 'apiKey', 'model', 'customUrl'];
-  const shouldResetConnection = connectionSettings.some((key) => key in newSettings);
+  const shouldResetConnection = connectionSettings.some((key) => key in sanitizedSettings);
 
   if (shouldResetConnection) {
     aiService.resetConnectionStatus();
@@ -733,7 +771,7 @@ async function getSettings() {
     'debugMode',
   ]);
 
-  return {
+  const settings = {
     aiProvider: result.aiProvider || 'openai',
     apiKey: result.apiKey || '',
     customUrl: result.customUrl || '',
@@ -748,6 +786,8 @@ async function getSettings() {
     sentimentAnalysis: result.sentimentAnalysis !== false,
     debugMode: result.debugMode || false,
   };
+
+  return sanitizeSettings(settings);
 }
 
 // Handle compose window events (Manifest V2 compatible)
