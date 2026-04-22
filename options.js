@@ -268,7 +268,7 @@ class OptionsManager {
     modelSelect.innerHTML = '';
 
     // Providers that need dynamic model fetching
-    const dynamicProviders = ['ollama', 'openrouter'];
+    const dynamicProviders = ['ollama', 'openrouter', 'openai'];
     let providerModels = [];
 
     if (dynamicProviders.includes(provider)) {

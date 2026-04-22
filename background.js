@@ -230,6 +230,31 @@ class AIService {
       }
     }
 
+    if (provider === 'openai') {
+      // load openai models from the server
+      try {
+        const baseUrl = this.providers.openai.baseUrl;
+        const url = baseUrl.replace(/\/$/, '') + '/v1/models';
+        const headers = apiKey ? { Authorization: `Bearer ${apiKey}` } : {};
+        const response = await fetch(url, { headers });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        const data = await response.json();
+        const modelList = data.data || data.models || [];
+        return modelList
+          .filter((model) => model.id && model.id.startsWith('gpt-'))
+          .map((model) => ({
+            value: model.id,
+            text: model.id,
+          }))
+          .sort((a, b) => a.text.localeCompare(b.text));
+      } catch (error) {
+        console.warn('Failed to fetch OpenAI models, using fallback list:', error);
+        return models.openai;
+      }
+    }
+
     return models[provider] || models.openai;
   }
 
