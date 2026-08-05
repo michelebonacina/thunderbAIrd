@@ -107,7 +107,7 @@ class ComposeAIAssistant {
     return toField ? toField.value : '';
   }
 
-  async analyzeDraft() {
+  async analyzeDraft(language) {
     this.showStatus('Analyzing draft...', 'loading');
 
     try {
@@ -129,6 +129,7 @@ class ComposeAIAssistant {
           subject: subject,
           body: content,
         },
+        language,
       });
       if (response.error) {
         this.showStatus(`Error: ${response.error}`, 'error');
@@ -145,7 +146,7 @@ class ComposeAIAssistant {
     }
   }
 
-  async completeEmail() {
+  async completeEmail(language) {
     this.showStatus('Generating completion...', 'loading');
 
     try {
@@ -161,6 +162,7 @@ class ComposeAIAssistant {
         action: 'completeEmail',
         partialContent: content,
         context: 'Professional email composition',
+        language,
       });
 
       if (response.error) {
@@ -174,7 +176,7 @@ class ComposeAIAssistant {
     }
   }
 
-  async improveWriting() {
+  async improveWriting(language) {
     this.showStatus('Improving writing...', 'loading');
 
     try {
@@ -202,6 +204,7 @@ class ComposeAIAssistant {
         ...(hasSeparator && { schematicResponse }),
         intent: 'Improve the writing quality, clarity, and professionalism of this email',
         outputFormat: details.isPlainText ? OUTPUT_FORMAT_PLAIN_TEXT : OUTPUT_FORMAT_HTML,
+        language,
       });
 
       if (response.error) {
@@ -227,7 +230,7 @@ class ComposeAIAssistant {
     }
   }
 
-  async adjustTone() {
+  async adjustTone(language) {
     this.showStatus('Adjusting tone...', 'loading');
 
     try {
@@ -248,6 +251,7 @@ class ComposeAIAssistant {
           body: content,
         },
         intent: 'Adjust the tone to be more professional and appropriate for business communication',
+        language,
       });
 
       if (response.error) {
@@ -330,22 +334,22 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
     try {
       switch (message.action) {
         case 'analyzeDraft': {
-          const result = await composeAIAssistant.analyzeDraft();
+          const result = await composeAIAssistant.analyzeDraft(message.language);
           sendResponse(result || { success: true });
           break;
         }
         case 'completeEmail': {
-          await composeAIAssistant.completeEmail();
+          await composeAIAssistant.completeEmail(message.language);
           sendResponse({ success: true });
           break;
         }
         case 'improveWriting': {
-          await composeAIAssistant.improveWriting();
+          await composeAIAssistant.improveWriting(message.language);
           sendResponse({ success: true });
           break;
         }
         case 'adjustTone': {
-          await composeAIAssistant.adjustTone();
+          await composeAIAssistant.adjustTone(message.language);
           sendResponse({ success: true });
           break;
         }

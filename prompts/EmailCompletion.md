@@ -2,6 +2,8 @@
 
 ## Instructions
 
+{{language.instruction}}
+
 ## Prompt
 Complete this email draft based on the partial content provided.
 
