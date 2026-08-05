@@ -5,12 +5,14 @@ class ComposePopup {
   constructor() {
     this.settings = {};
     this.isInitialized = false;
+    this.language = 'auto';
     this.init();
   }
 
   async init() {
     try {
       await this.loadSettings();
+      this.initLanguageSelector();
       this.setupEventListeners();
       this.updateUI();
       this.checkConnection();
@@ -25,12 +27,39 @@ class ComposePopup {
     return new Promise((resolve) => {
       browser.runtime.sendMessage({ action: 'getSettings' }, (response) => {
         this.settings = response.settings || {};
+        this.language = this.settings.language || 'auto';
         resolve();
       });
     });
   }
 
+  /**
+   * Initialize the language selector with the current language setting
+   */
+  initLanguageSelector() {
+    const languageSelector = document.getElementById('language-selector');
+    if (languageSelector) {
+      languageSelector.value = this.language;
+    }
+  } // initLanguageSelector
+
+  /**
+   * Handle language selector change
+   * @param {Event} e change event
+   */
+  handleLanguageChange(e) {
+    this.language = e.target.value;
+    this.settings.language = this.language;
+    browser.runtime.sendMessage({
+      action: 'updateSettings',
+      settings: { language: this.language },
+    });
+  } // handleLanguageChange
+
   setupEventListeners() {
+    // Language selector
+    document.getElementById('language-selector')?.addEventListener('change', (e) => this.handleLanguageChange(e));
+
     // Quick action buttons
     document.getElementById('quick-analyze')?.addEventListener('click', () => this.quickAnalyze());
     document.getElementById('quick-complete')?.addEventListener('click', () => this.quickComplete());
@@ -129,6 +158,7 @@ class ComposePopup {
       // Send message to content script
       const response = await browser.tabs.sendMessage(tabs[0].id, {
         action: 'analyzeDraft',
+        language: this.language,
       });
 
       if (response && response.error) {
@@ -207,6 +237,7 @@ class ComposePopup {
 
       const response = await browser.tabs.sendMessage(tabs[0].id, {
         action: 'completeEmail',
+        language: this.language,
       });
 
       if (response && response.error) {
@@ -231,6 +262,7 @@ class ComposePopup {
 
       const response = await browser.tabs.sendMessage(tabs[0].id, {
         action: 'improveWriting',
+        language: this.language,
       });
 
       if (response && response.error) {
@@ -255,6 +287,7 @@ class ComposePopup {
 
       const response = await browser.tabs.sendMessage(tabs[0].id, {
         action: 'adjustTone',
+        language: this.language,
       });
 
       if (response && response.error) {

@@ -12,7 +12,7 @@ Structure: Include greeting, body addressing all key points concisely, and sign-
 
 Address all key points clearly and concisely.
 
-Write the response using STRCTLY the same language as the original email body.
+{{language.instruction}}
 
 ## Prompt
 
