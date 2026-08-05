@@ -52,6 +52,9 @@ class MessageAnalysisPopup {
         if (this.storedData.reply) {
           this.displayReply(this.storedData.reply);
         }
+        if (this.storedData.messageInfo) {
+          this.displayMessageInfo(this.storedData.messageInfo);
+        }
       }
     } catch (error) {
       console.error('Failed to load stored data:', error);
@@ -89,6 +92,9 @@ class MessageAnalysisPopup {
     if (replySection) replySection.style.display = 'none';
     if (replyText) replyText.value = '';
 
+    // reset message info to the currently selected message
+    this.displayMessageInfo();
+
     this.showStatus('Analysis reset', 'info');
   } // resetStoredData
 
@@ -119,15 +125,23 @@ class MessageAnalysisPopup {
           const newMessageId = response.message.id;
           console.log('New message ID:', newMessageId);
           console.log('Current message ID:', this.currentMessageId);
-          // Check if email has changed
-          if (this.currentMessageId && this.currentMessageId !== newMessageId) {
-            // Email changed, reset stored data
-            await this.resetStoredData();
-          }
 
           this.currentMessage = response.message;
+
+          // Check if email has changed
+          if (this.currentMessageId && this.currentMessageId !== newMessageId) {
+            // Email changed, reset stored data only if no analysis is active
+            if (!this.storedData?.messageInfo) {
+              await this.resetStoredData();
+            }
+          }
+
           this.currentMessageId = newMessageId;
-          this.displayMessageInfo();
+
+          // Only update message info display if no stored analysis is active
+          if (!this.storedData?.messageInfo) {
+            this.displayMessageInfo();
+          }
         }
       }
     } catch (error) {
@@ -137,24 +151,53 @@ class MessageAnalysisPopup {
 
   /**
    * Display message information in the UI
+   * @param {Object} messageInfo optional message info to display; defaults to current message
    */
-  displayMessageInfo() {
-    if (!this.currentMessage) return;
+  displayMessageInfo(messageInfo = null) {
+    const info = messageInfo || this.currentMessage;
+    if (!info) return;
+
     const fromElement = document.getElementById('message-from');
     const subjectElement = document.getElementById('message-subject');
     const lengthElement = document.getElementById('message-length');
 
-    const fromMessage = (this.currentMessage.author || 'Unknown').split('<')[0].trim();
-    let subjectMessage = this.currentMessage.subject || 'No subject';
+    let fromMessage = info.from;
+    if (!fromMessage && info.author) {
+      fromMessage = info.author.split('<')[0].trim();
+    }
+    if (!fromMessage) fromMessage = 'Unknown';
+
+    let subjectMessage = info.subject || 'No subject';
     if (subjectMessage.length > 50) {
       subjectMessage = subjectMessage.substring(0, 50).trim() + '...';
     }
-    const lengthMessage = this.currentMessage.size || '-';
+    const lengthMessage = info.length || info.size || '-';
 
     if (fromElement) fromElement.textContent = fromMessage;
     if (subjectElement) subjectElement.textContent = subjectMessage;
     if (lengthElement) lengthElement.textContent = `${lengthMessage} characters`;
   } // displayMessageInfo
+
+  /**
+   * Capture current message information into stored data
+   */
+  captureMessageInfo() {
+    if (!this.currentMessage) return;
+
+    this.storedData = this.storedData || {};
+
+    let subjectMessage = this.currentMessage.subject || 'No subject';
+    if (subjectMessage.length > 50) {
+      subjectMessage = subjectMessage.substring(0, 50).trim() + '...';
+    }
+
+    this.storedData.messageInfo = {
+      from: (this.currentMessage.author || 'Unknown').split('<')[0].trim(),
+      subject: subjectMessage,
+      length: this.currentMessage.size || '-',
+    };
+    this.saveStoredData();
+  } // captureMessageInfo
 
   /**
    * Initialize the language selector with the current language setting
@@ -279,6 +322,8 @@ class MessageAnalysisPopup {
         this.showStatus(`Analysis failed: ${response.error}`, 'error');
       } else {
         this.displayAnalysis(response.analysis);
+        this.captureMessageInfo();
+        this.displayMessageInfo(this.storedData.messageInfo);
         this.showStatus('Analysis complete', 'success');
       }
     } catch (error) {
@@ -308,6 +353,8 @@ class MessageAnalysisPopup {
         this.showStatus(`Summarization failed: ${response.error}`, 'error');
       } else {
         this.displaySummary(response.summarization);
+        this.captureMessageInfo();
+        this.displayMessageInfo(this.storedData.messageInfo);
         this.showStatus('Summary ready', 'success');
       }
     } catch (error) {
@@ -339,6 +386,8 @@ class MessageAnalysisPopup {
         this.showStatus(`Task extraction failed: ${response.error}`, 'error');
       } else {
         this.displayTasks(response.response);
+        this.captureMessageInfo();
+        this.displayMessageInfo(this.storedData.messageInfo);
         this.showStatus('Tasks extracted', 'success');
       }
     } catch (error) {
@@ -370,6 +419,8 @@ class MessageAnalysisPopup {
         this.showStatus(`Reply generation failed: ${response.error}`, 'error');
       } else {
         this.displayReply(response.response);
+        this.captureMessageInfo();
+        this.displayMessageInfo(this.storedData.messageInfo);
         this.showStatus('Reply ready', 'success');
       }
     } catch (error) {
