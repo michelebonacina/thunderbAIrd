@@ -3,7 +3,7 @@
 ## Instructions
   Analyze this email draft and return a JSON object with the specified format. 
   Answer only with the JSON object, no other text. 
-  Write JSON values using STRICTLY the same language as the email body.
+  {{language.instruction}}
 
 ## Prompt
 Analyze this email draft for:

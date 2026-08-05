@@ -3,7 +3,7 @@
 ## Instructions
   Improve the writing quality, clarity, and professionalism of this email. 
   Maintain the original intent and meaning. 
-  Write the improved version using STRICTLY the same language as the original content.
+  {{language.instruction}}
 
 ## Prompt
 Improve the following email draft for:

@@ -439,6 +439,48 @@ function replaceVars(template, data) {
   });
 }
 
+/**
+ * Resolves a language code to an instruction string for prompts.
+ * @param {string} language language code selected by the user (e.g. 'auto', 'en')
+ * @returns language instruction to inject into prompts
+ */
+function getLanguageInstruction(language) {
+  const languageNames = {
+    auto: 'the same language as the original email body',
+    en: 'English',
+    es: 'Spanish',
+    fr: 'French',
+    de: 'German',
+    it: 'Italian',
+    pt: 'Portuguese',
+    nl: 'Dutch',
+  };
+
+  if (!language || language === 'auto') {
+    return 'Write the output STRICTLY in the same language as the original email body.';
+  }
+
+  const languageName = languageNames[language] || language;
+  return `Write the output STRICTLY in ${languageName}, regardless of the language of the original email body.`;
+}
+
+/**
+ * Builds the data object used for prompt variable replacement.
+ * Adds a resolved language instruction based on the request or stored settings.
+ * @param {object} message message received from the popup or content script
+ * @param {object} settings current extension settings
+ * @returns data object for replaceVars
+ */
+function buildPromptData(message, settings) {
+  const selectedLanguage = message.language || settings.language || 'auto';
+  return {
+    ...message,
+    language: {
+      instruction: getLanguageInstruction(selectedLanguage),
+    },
+  };
+}
+
 // Extension installation and setup
 browser.runtime.onInstalled.addListener(async (details) => {
   if (details.reason === 'install') {
@@ -592,8 +634,8 @@ async function handleEmailAnalysis(message, sendResponse) {
     return;
   }
   const tmpl = await loadPrompt('EmailAnalysis');
-  const analysisInstructions = tmpl.instructions;
-  const analysisPrompt = replaceVars(tmpl.prompt, message);
+  const analysisInstructions = replaceVars(tmpl.instructions, buildPromptData(message, settings));
+  const analysisPrompt = replaceVars(tmpl.prompt, buildPromptData(message, settings));
 
   const analysis = await aiService.callAI(settings.aiProvider, settings.apiKey, analysisPrompt, analysisInstructions, {
     model: settings.model,
@@ -613,8 +655,9 @@ async function handleEmailSummarization(message, sendResponse) {
     return;
   }
   const tmpl = await loadPrompt('EmailSummarization');
-  const summarizationInstructions = tmpl.instructions;
-  const summarizationPrompt = replaceVars(tmpl.prompt, message);
+  const promptData = buildPromptData(message, settings);
+  const summarizationInstructions = replaceVars(tmpl.instructions, promptData);
+  const summarizationPrompt = replaceVars(tmpl.prompt, promptData);
 
   const summarization = await aiService.callAI(settings.aiProvider, settings.apiKey, summarizationPrompt, summarizationInstructions, {
     model: settings.model,
@@ -635,8 +678,9 @@ async function handleResponseGeneration(message, sendResponse) {
   }
   const promptName = message.schematicResponse ? 'ResponseGenerationSchematic' : 'ResponseGeneration';
   const tmpl = await loadPrompt(promptName);
-  const responseInstructions = replaceVars(tmpl.instructions, message);
-  const responsePrompt = replaceVars(tmpl.prompt, message);
+  const promptData = buildPromptData(message, settings);
+  const responseInstructions = replaceVars(tmpl.instructions, promptData);
+  const responsePrompt = replaceVars(tmpl.prompt, promptData);
 
   const response = await aiService.callAI(settings.aiProvider, settings.apiKey, responsePrompt, responseInstructions, {
     model: settings.model,
@@ -656,8 +700,9 @@ async function handleEmailCompletion(message, sendResponse) {
     return;
   }
   const tmpl = await loadPrompt('EmailCompletion');
-  const completionInstructions = tmpl.instructions;
-  const completionPrompt = replaceVars(tmpl.prompt, message);
+  const promptData = buildPromptData(message, settings);
+  const completionInstructions = replaceVars(tmpl.instructions, promptData);
+  const completionPrompt = replaceVars(tmpl.prompt, promptData);
 
   const completion = await aiService.callAI(settings.aiProvider, settings.apiKey, completionPrompt, completionInstructions, {
     model: settings.model,
@@ -677,8 +722,9 @@ async function handleAnalyzeDraft(message, sendResponse) {
     return;
   }
   const tmpl = await loadPrompt('AnalyzeDraft');
-  const analysisInstructions = tmpl.instructions;
-  const analysisPrompt = replaceVars(tmpl.prompt, message);
+  const promptData = buildPromptData(message, settings);
+  const analysisInstructions = replaceVars(tmpl.instructions, promptData);
+  const analysisPrompt = replaceVars(tmpl.prompt, promptData);
 
   const analysis = await aiService.callAI(settings.aiProvider, settings.apiKey, analysisPrompt, analysisInstructions, {
     model: settings.model,
@@ -698,8 +744,9 @@ async function handleImproveWriting(message, sendResponse) {
     return;
   }
   const tmpl = await loadPrompt('ImproveWriting');
-  const improvementInstructions = tmpl.instructions;
-  const improvementPrompt = replaceVars(tmpl.prompt, message);
+  const promptData = buildPromptData(message, settings);
+  const improvementInstructions = replaceVars(tmpl.instructions, promptData);
+  const improvementPrompt = replaceVars(tmpl.prompt, promptData);
 
   const improvement = await aiService.callAI(settings.aiProvider, settings.apiKey, improvementPrompt, improvementInstructions, {
     model: settings.model,
@@ -719,8 +766,9 @@ async function handleAdjustTone(message, sendResponse) {
     return;
   }
   const tmpl = await loadPrompt('AdjustTone');
-  const toneInstructions = tmpl.instructions;
-  const tonePrompt = replaceVars(tmpl.prompt, message);
+  const promptData = buildPromptData(message, settings);
+  const toneInstructions = replaceVars(tmpl.instructions, promptData);
+  const tonePrompt = replaceVars(tmpl.prompt, promptData);
 
   const adjusted = await aiService.callAI(settings.aiProvider, settings.apiKey, tonePrompt, toneInstructions, {
     model: settings.model,

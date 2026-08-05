@@ -12,6 +12,7 @@ Keep the tone calm, composed, professional, and courteous, even if the original 
 
 Preserve the same language as the schematic response.
 Preserve the same tone and grammatical person as the schematic response.
+{{language.instruction}}
 Address all key points clearly and concisely.
 Do not add new information that is not supported by the original email or the schematic response.
 
