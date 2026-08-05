@@ -7,6 +7,7 @@ class MessageAnalysisPopup {
     this.currentMessage = null;
     this.currentMessageId = null;
     this.isInitialized = false;
+    this.language = 'auto';
     this.init();
   }
 
@@ -18,6 +19,7 @@ class MessageAnalysisPopup {
       await this.loadSettings();
       await this.loadStoredData();
       await this.getCurrentMessage();
+      this.initLanguageSelector();
       this.setupEventListeners();
       this.updateUI();
       this.checkConnection();
@@ -97,6 +99,7 @@ class MessageAnalysisPopup {
     return new Promise((resolve) => {
       browser.runtime.sendMessage({ action: 'getSettings' }, (response) => {
         this.settings = response.settings || {};
+        this.language = this.settings.language || 'auto';
         resolve();
       });
     });
@@ -154,9 +157,22 @@ class MessageAnalysisPopup {
   } // displayMessageInfo
 
   /**
+   * Initialize the language selector with the current language setting
+   */
+  initLanguageSelector() {
+    const languageSelector = document.getElementById('language-selector');
+    if (languageSelector) {
+      languageSelector.value = this.language;
+    }
+  } // initLanguageSelector
+
+  /**
    * Setup event listeners for UI elements
    */
   setupEventListeners() {
+    // Language selector
+    document.getElementById('language-selector')?.addEventListener('change', (e) => this.handleLanguageChange(e));
+
     // Analysis buttons
     document.getElementById('analyze-sentiment')?.addEventListener('click', () => this.analyzeSentiment());
     document.getElementById('summarize-message')?.addEventListener('click', () => this.summarizeMessage());
@@ -172,6 +188,19 @@ class MessageAnalysisPopup {
     document.getElementById('reset-analysis')?.addEventListener('click', () => this.resetAnalysis());
     document.getElementById('open-options')?.addEventListener('click', () => this.openOptions());
   } // setupEventListeners
+
+  /**
+   * Handle language selector change
+   * @param {Event} e change event
+   */
+  handleLanguageChange(e) {
+    this.language = e.target.value;
+    this.settings.language = this.language;
+    browser.runtime.sendMessage({
+      action: 'updateSettings',
+      settings: { language: this.language },
+    });
+  } // handleLanguageChange
 
   /**
    * Update UI elements based on current state
@@ -243,6 +272,7 @@ class MessageAnalysisPopup {
       const response = await browser.runtime.sendMessage({
         action: 'analyzeEmail',
         email: this.currentMessage,
+        language: this.language,
       });
 
       if (response.error) {
@@ -271,6 +301,7 @@ class MessageAnalysisPopup {
       const response = await browser.runtime.sendMessage({
         action: 'summarizeEmail',
         email: this.currentMessage,
+        language: this.language,
       });
 
       if (response.error) {
@@ -301,6 +332,7 @@ class MessageAnalysisPopup {
         action: 'generateResponse',
         email: this.currentMessage,
         intent: 'Extract all action items, tasks, deadlines, and commitments from this email. Format as a clear task list.',
+        language: this.language,
       });
 
       if (response.error) {
@@ -331,6 +363,7 @@ class MessageAnalysisPopup {
         action: 'generateResponse',
         email: this.currentMessage,
         intent: 'Generate a professional and appropriate reply to this email',
+        language: this.language,
       });
 
       if (response.error) {

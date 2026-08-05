@@ -119,6 +119,24 @@ body {
   border-color: #667eea;
 }
 
+.language-selector {
+  padding: 4px 8px;
+  font-size: 12px;
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+  background: white;
+  color: #495057;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+  max-width: 130px;
+}
+
+.language-selector:hover,
+.language-selector:focus {
+  border-color: #667eea;
+  outline: none;
+}
+
 /* Action Buttons */
 .action-buttons {
   display: grid;
