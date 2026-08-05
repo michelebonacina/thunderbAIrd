@@ -465,16 +465,67 @@ function getLanguageInstruction(language) {
 }
 
 /**
+ * Strips HTML tags and decodes common entities from a string.
+ * If the input contains no HTML, it is returned unchanged.
+ * @param {string} html raw email body (may contain HTML)
+ * @returns {string} plain-text version of the body
+ */
+function stripHtml(html) {
+  if (!html || typeof html !== 'string') {
+    return html || '';
+  }
+
+  // only attempt stripping when HTML markup is actually present
+  if (!/<[a-z][\s\S]*>/i.test(html)) {
+    return html;
+  }
+
+  return (
+    html
+      // remove full <script> / <style> blocks (including content)
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      // convert block-level closing tags to newlines to preserve structure
+      .replace(/<\/(p|div|br|li|tr|h[1-6])[^>]*>/gi, '\n')
+      // drop all remaining tags
+      .replace(/<[^>]+>/g, '')
+      // decode the most common HTML entities
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/&amp;/gi, '&')
+      .replace(/&lt;/gi, '<')
+      .replace(/&gt;/gi, '>')
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;/gi, "'")
+      .replace(/&#(\d+);/g, (_m, code) => String.fromCharCode(parseInt(code, 10)))
+      // collapse runs of blank lines / whitespace
+      .replace(/[ \t]+/g, ' ')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim()
+  );
+}
+
+/**
  * Builds the data object used for prompt variable replacement.
  * Adds a resolved language instruction based on the request or stored settings.
+ * Strips HTML from the email body so only plain text is sent to the AI.
  * @param {object} message message received from the popup or content script
  * @param {object} settings current extension settings
  * @returns data object for replaceVars
  */
 function buildPromptData(message, settings) {
   const selectedLanguage = message.language || settings.language || 'auto';
+
+  // clone top-level message to avoid mutating the caller's object
+  const cleanedMessage = { ...message };
+  if (cleanedMessage.email && typeof cleanedMessage.email.body === 'string') {
+    cleanedMessage.email = {
+      ...cleanedMessage.email,
+      body: stripHtml(cleanedMessage.email.body),
+    };
+  }
+
   return {
-    ...message,
+    ...cleanedMessage,
     language: {
       instruction: getLanguageInstruction(selectedLanguage),
     },
