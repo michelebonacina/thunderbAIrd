@@ -470,8 +470,111 @@ class MessageAnalysisPopup {
   } // displayAnalysis
 
   /**
-   * Display summary results
-   */
+    * Convert markdown text to HTML using a lightweight inline converter.
+    * Supports: headings, bold, italic, code blocks, inline code, links,
+    * unordered lists, ordered lists, blockquotes, horizontal rules, line breaks.
+    * @param {string} md the markdown string to convert
+    * @returns {string} the resulting HTML string
+    */
+  markdownToHtml(md) {
+    if (!md) return '';
+
+    let html = md;
+
+    // Normalize line endings
+    html = html.replace(/\r\n/g, '\n');
+
+    // Extract fenced code blocks to prevent interference with other conversions
+    const codeBlocks = [];
+    html = html.replace(/```(\w*)\n([\s\S]*?)```/g, (_match, lang, code) => {
+      const idx = codeBlocks.length;
+      codeBlocks.push(`<pre><code class="language-${lang}">${this._escapeHtml(code.trimEnd())}</code></pre>`);
+      return `%%CODEBLOCK_${idx}%%`;
+    });
+
+    // Extract inline code to prevent interference with bold/italic conversions
+    const inlineCodes = [];
+    html = html.replace(/`([^`\n]+)`/g, (_match, code) => {
+      const idx = inlineCodes.length;
+      inlineCodes.push(`<code>${this._escapeHtml(code)}</code>`);
+      return `%%INLINECODE_${idx}%%`;
+    });
+
+    // Horizontal rules (must come before headings to avoid conflicts)
+    html = html.replace(/^(-{3,}|_{3,}|\*{3,})$/gm, '<hr>');
+
+    // Headings (up to 6 levels)
+    html = html.replace(/^######\s+(.+)$/gm, '<h6>$1</h6>');
+    html = html.replace(/^#####\s+(.+)$/gm, '<h5>$1</h5>');
+    html = html.replace(/^####\s+(.+)$/gm, '<h4>$1</h4>');
+    html = html.replace(/^###\s+(.+)$/gm, '<h3>$1</h3>');
+    html = html.replace(/^##\s+(.+)$/gm, '<h2>$1</h2>');
+    html = html.replace(/^#\s+(.+)$/gm, '<h1>$1</h1>');
+
+    // Blockquotes (single line)
+    html = html.replace(/^>\s?(.+)$/gm, '<blockquote>$1</blockquote>');
+
+    // Unordered lists (lines starting with - or * at start of line after trimming)
+    html = html.replace(/^[\-\*]\s+(.+)$/gm, '<li>$1</li>');
+
+    // Ordered lists
+    html = html.replace(/^\d+\.\s+(.+)$/gm, '<li>$1</li>');
+
+    // Wrap consecutive <li> elements in <ul>
+    html = html.replace(/((?:<li>.*<\/li>\n?)+)/g, '<ul>$1</ul>');
+
+    // Bold and italic (must come after inline code placeholders)
+    html = html.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>');
+    html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+
+    // Links
+    html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+
+    // Restore inline code placeholders
+    inlineCodes.forEach((code, idx) => {
+      html = html.replace(`%%INLINECODE_${idx}%%`, code);
+    });
+
+    // Restore fenced code block placeholders
+    codeBlocks.forEach((block, idx) => {
+      html = html.replace(`%%CODEBLOCK_${idx}%%`, block);
+    });
+
+    // Paragraphs: wrap remaining non-empty lines/blocks in <p> tags
+    html = html
+      .split('\n\n')
+      .map((block) => {
+        const trimmed = block.trim();
+        if (!trimmed) return '';
+        // Skip blocks that are already wrapped in HTML tags
+        if (/^<(h[1-6]|ul|ol|li|blockquote|pre|hr|div)/i.test(trimmed)) {
+          return trimmed;
+        }
+        return `<p>${trimmed.replace(/\n/g, '<br>')}</p>`;
+      })
+      .join('\n');
+
+    // Line breaks within paragraphs (single newlines)
+    html = html.replace(/  +\n/g, '<br>');
+
+    return html;
+  } // markdownToHtml
+
+  /**
+    * Escape HTML special characters to prevent XSS.
+    * @param {string} str the string to escape
+    * @returns {string} the escaped string
+    */
+  _escapeHtml(str) {
+    const div = document.createElement('div');
+    div.appendChild(document.createTextNode(str));
+    return div.innerHTML;
+  } // _escapeHtml
+
+  /**
+    * Display summary results
+    */
   displaySummary(summary) {
     // Store the summary
     this.storedData = this.storedData || {};
@@ -481,10 +584,12 @@ class MessageAnalysisPopup {
     const resultsDiv = document.getElementById('analysis-results');
     const contentDiv = document.getElementById('analysis-content');
 
+    const summaryHtml = this.markdownToHtml(summary.text);
+
     contentDiv.innerHTML = `
       <div class="analysis-item">
         <h4>Message Summary <span id="copy-summary" class="copy-icon" title="Copy to clipboard"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></span></h4>
-        <div class="summary-text">${summary.text}</div>
+        <div class="summary-text">${summaryHtml}</div>
       </div>
       <h5>TOKENS Input: ${summary.inputTokens || '-'} | Reasoning: ${summary.reasoningTokens || '-'} | Output: ${summary.outputTokens || '-'} | Total: ${summary.totalTokens || '-'}</h5>
     `;
