@@ -347,6 +347,10 @@ class OptionsManager {
     if (provider === 'openrouter') {
       this.settings.customUrl = null;
       this.syncCustomUrlInput();
+    } else if (this.providersWithManualUrl.includes(provider)) {
+      // reset to the provider default base URL so the suggested custom URL is always correct
+      this.settings.customUrl = this.providerUrls[provider] || '';
+      this.syncCustomUrlInput();
     }
 
     this.updateCustomUrlVisibility(provider);

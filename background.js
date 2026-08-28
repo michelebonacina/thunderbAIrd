@@ -28,7 +28,7 @@ class AIService {
         }),
       },
       unsloth: {
-        baseUrl: 'http://localhost:8000',
+        baseUrl: 'http://localhost:8888',
         apiPath: '/v1/chat/completions',
         manualUrl: true,
         headers: (apiKey) => ({
