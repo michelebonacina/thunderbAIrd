@@ -14,6 +14,8 @@
      "messagesModify",
      "<all_urls>",
      "http://localhost:11434/*",
+     "http://localhost:8000/*",
+     "http://localhost:8888/*",
      "https://api.openai.com/*",
      "https://api.anthropic.com/*",
      "https://generativelanguage.googleapis.com/*",

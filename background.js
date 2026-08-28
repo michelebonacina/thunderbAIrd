@@ -27,6 +27,15 @@ class AIService {
           'Content-Type': 'application/json',
         }),
       },
+      unsloth: {
+        baseUrl: 'http://localhost:8000',
+        apiPath: '/v1/chat/completions',
+        manualUrl: true,
+        headers: (apiKey) => ({
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        }),
+      },
       openai: {
         baseUrl: 'https://api.openai.com',
         apiPath: '/v1/responses',
@@ -196,6 +205,28 @@ class AIService {
       }
     }
 
+    if (provider === 'unsloth') {
+      // load unsloth models from the local server
+      try {
+        const baseUrl = customUrl || this.providers.unsloth.baseUrl;
+        const url = baseUrl.replace(/\/$/, '') + '/v1/models';
+        const headers = apiKey ? { Authorization: `Bearer ${apiKey}` } : {};
+        const response = await fetch(url, { headers });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        const data = await response.json();
+        const modelList = data.data || data.models || [];
+        return modelList.map((model) => ({
+          value: model.id,
+          text: model.id,
+        }));
+      } catch (error) {
+        console.warn('Failed to fetch Unsloth models:', error);
+        return [{ value: 'error', text: 'Error loading models' }];
+      }
+    }
+
     if (provider === 'openrouter') {
       // load openrouter models from the server
       try {
@@ -287,6 +318,17 @@ class AIService {
             num_predict: options.maxTokens || 500,
           },
         };
+      } else if (provider === 'unsloth') {
+        requestBody = {
+          model: options.model || 'gemma-4-26B-A4B-it-GGUF',
+          messages: [
+            { role: 'system', content: instructions },
+            { role: 'user', content: prompt },
+          ],
+          stream: false,
+          max_tokens: options.maxTokens || 500,
+          temperature: options.temperature || 0.7,
+        };
       } else if (provider === 'openai') {
         requestBody = {
           model: options.model || 'gpt-5-nano-2025-08-07',
@@ -334,6 +376,8 @@ class AIService {
         let responseError;
         if (provider === 'ollama') {
           responseError = data.response || 'Ollama error';
+        } else if (provider === 'unsloth') {
+          responseError = data.error?.message || 'Unsloth error';
         } else if (provider === 'openrouter') {
           responseError = data.error?.message || 'API error';
         } else if (provider === 'openai') {
@@ -353,6 +397,11 @@ class AIService {
       let responseObject = {};
       if (provider === 'ollama') {
         responseObject.text = data.response || '';
+      } else if (provider === 'unsloth') {
+        responseObject.text = data.choices?.[0]?.message?.content || '## No response from Unsloth ##';
+        responseObject.inputTokens = data.usage?.prompt_tokens;
+        responseObject.outputTokens = data.usage?.completion_tokens;
+        responseObject.totalTokens = data.usage?.total_tokens;
       } else if (provider === 'openrouter') {
         if (data.status === 'completed') {
           responseObject.text =

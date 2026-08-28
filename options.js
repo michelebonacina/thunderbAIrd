@@ -177,6 +177,7 @@ class OptionsManager {
       // Add providers from AIService
       const providerLabels = {
         ollama: 'Ollama (Local)',
+        unsloth: 'Unsloth (Local)',
         openai: 'OpenAI',
         openrouter: 'OpenRouter',
         anthropic: 'Anthropic',
@@ -268,7 +269,7 @@ class OptionsManager {
     modelSelect.innerHTML = '';
 
     // Providers that need dynamic model fetching
-    const dynamicProviders = ['ollama', 'openrouter', 'openai'];
+    const dynamicProviders = ['ollama', 'unsloth', 'openrouter', 'openai'];
     let providerModels = [];
 
     if (dynamicProviders.includes(provider)) {
