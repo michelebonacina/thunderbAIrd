@@ -55,8 +55,7 @@ build/
 
 # Personal
 .kilo
-*.md
-!README.md
+AGENTS.md
 start.ps1
 start.env
 .nvmrc
