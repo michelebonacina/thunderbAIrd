@@ -445,6 +445,12 @@ class AIService {
       return responseObject;
     } catch (error) {
       console.error('AI Service Error:', error);
+      // Handle connection errors (LLM not running or URL invalid)
+      if (error.name === 'TypeError' && error.message.includes('fetch')) {
+        throw new Error(
+          'Could not establish connection. The LLM provider is not running or the URL is invalid. Check that the LLM service is running and the URL is correct.'
+        );
+      }
       throw error;
     }
   }
@@ -638,6 +644,22 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
           await handleAdjustTone(message, sendResponse);
           break;
 
+        case 'composeAnalyze':
+          await handleComposeAnalyze(message, sendResponse);
+          break;
+
+        case 'composeImprove':
+          await handleComposeImprove(message, sendResponse);
+          break;
+
+        case 'composeComplete':
+          await handleComposeComplete(message, sendResponse);
+          break;
+
+        case 'composeTone':
+          await handleComposeTone(message, sendResponse);
+          break;
+
         case 'getSettings':
           await handleGetSettings(sendResponse);
           break;
@@ -694,6 +716,229 @@ async function handleGetComposeDetails(message, sender, sendResponse) {
       to: details.to ? details.to.join(', ') : '',
       isPlainText: details.isPlainText,
     });
+  } catch (error) {
+    sendResponse({ error: error.message });
+  }
+}
+
+// Output format instructions sent to the AI for compose window responses
+const OUTPUT_FORMAT_HTML = 'FULL HTML email—use <br> for line breaks, <b> for bold if needed, but keep simple.';
+const OUTPUT_FORMAT_PLAIN_TEXT = 'PLAIN TEXT only—no HTML tags, <br>, or markup. Use line breaks for paragraphs.';
+
+/**
+ * Fetches subject, body and recipients of a compose window through the compose API.
+ * Unlike compose scripts, this works in any compose window (new message, reply,
+ * forward, draft) without depending on script injection.
+ * @param {number} tabId compose window tab id
+ * @returns compose window details
+ */
+async function fetchComposeDetails(tabId) {
+  const details = await messenger.compose.getComposeDetails(tabId);
+  return {
+    subject: details.subject || '',
+    body: details.isPlainText ? details.plainTextBody || '' : details.body || '',
+    to: details.to ? details.to.join(', ') : '',
+    isPlainText: !!details.isPlainText,
+  };
+}
+
+/**
+ * Writes the updated body back into the compose window.
+ * The compose format cannot be changed, so the matching body property is used.
+ * @param {number} tabId compose window tab id
+ * @param {boolean} isPlainText whether the compose window is in plain text mode
+ * @param {string} body new compose body
+ */
+async function writeComposeBody(tabId, isPlainText, body) {
+  await messenger.compose.setComposeDetails(tabId, isPlainText ? { plainTextBody: body } : { body });
+}
+
+/**
+ * Inserts an AI response into the compose body, replacing the ##@@## schematic
+ * marker if present, otherwise prepending the response to the body.
+ * @param {object} details compose window details (body, isPlainText)
+ * @param {string} response AI response text
+ * @returns new compose body
+ */
+function insertComposeResponse(details, response) {
+  if (details.body.includes('##@@##')) {
+    return details.isPlainText
+      ? details.body.replace('##@@##', '\n\n' + response + '\n\n')
+      : details.body.replace('##@@##', '<p>' + response + '</p>');
+  }
+  return details.isPlainText ? response + '\n\n' + details.body : response + '<br><br>' + details.body;
+}
+
+/**
+ * Analyzes the draft of the given compose window (popup action).
+ * @param {*} message message received from the popup
+ * @param {*} sendResponse function to send the response
+ */
+async function handleComposeAnalyze(message, sendResponse) {
+  try {
+    const details = await fetchComposeDetails(message.tabId);
+    if (!details.body.trim()) {
+      sendResponse({ error: 'No content to analyze' });
+      return;
+    }
+    await handleEmailAnalysis(
+      {
+        email: { from: 'me', to: details.to, subject: details.subject, body: details.body },
+        language: message.language,
+      },
+      sendResponse
+    );
+  } catch (error) {
+    sendResponse({ error: error.message });
+  }
+}
+
+/**
+ * Improves the writing of the given compose window (popup action).
+ * The body is split at the ##@@## separator: the part before it is used as a
+ * schematic response and the AI reply replaces the separator. Without a
+ * separator, the AI reply is prepended to the body.
+ * @param {*} message message received from the popup
+ * @param {*} sendResponse function to send the response
+ */
+async function handleComposeImprove(message, sendResponse) {
+  try {
+    const settings = await getSettings();
+    if (!settings.apiKey) {
+      sendResponse({ error: 'API key not configured' });
+      return;
+    }
+    const details = await fetchComposeDetails(message.tabId);
+    if (!details.body.trim()) {
+      sendResponse({ error: 'No content to improve' });
+      return;
+    }
+
+    const stopIndex = details.body.indexOf('##@@##');
+    const hasSeparator = stopIndex !== -1;
+    const schematicResponse = hasSeparator ? details.body.substring(0, stopIndex).trim() : undefined;
+    const emailBody = hasSeparator ? details.body.substring(stopIndex + '##@@##'.length).trim() : details.body;
+
+    const tmpl = await loadPrompt(schematicResponse ? 'ResponseGenerationSchematic' : 'ResponseGeneration');
+    const promptData = buildPromptData(
+      {
+        email: { from: 'me', to: details.to, subject: details.subject, body: emailBody },
+        ...(schematicResponse && { schematicResponse }),
+        intent: 'Improve the writing quality, clarity, and professionalism of this email',
+        outputFormat: details.isPlainText ? OUTPUT_FORMAT_PLAIN_TEXT : OUTPUT_FORMAT_HTML,
+        language: message.language,
+      },
+      settings
+    );
+    const response = await aiService.callAI(
+      settings.aiProvider,
+      settings.apiKey,
+      replaceVars(tmpl.prompt, promptData),
+      replaceVars(tmpl.instructions, promptData),
+      {
+        model: settings.model,
+        maxTokens: settings.maxTokens,
+        temperature: settings.temperature,
+        customUrl: settings.customUrl,
+      }
+    );
+
+    await writeComposeBody(message.tabId, details.isPlainText, insertComposeResponse(details, response.text));
+    sendResponse({ success: true });
+  } catch (error) {
+    sendResponse({ error: error.message });
+  }
+}
+
+/**
+ * Completes the draft of the given compose window (popup action).
+ * The AI completion replaces the ##@@## schematic marker if present, otherwise
+ * it is prepended to the body.
+ * @param {*} message message received from the popup
+ * @param {*} sendResponse function to send the response
+ */
+async function handleComposeComplete(message, sendResponse) {
+  try {
+    const settings = await getSettings();
+    if (!settings.apiKey) {
+      sendResponse({ error: 'API key not configured' });
+      return;
+    }
+    const details = await fetchComposeDetails(message.tabId);
+    if (!details.body.trim()) {
+      sendResponse({ error: 'No content to complete' });
+      return;
+    }
+
+    const tmpl = await loadPrompt('EmailCompletion');
+    const promptData = buildPromptData(
+      { partialContent: details.body, context: 'Professional email composition', language: message.language },
+      settings
+    );
+    const completion = await aiService.callAI(
+      settings.aiProvider,
+      settings.apiKey,
+      replaceVars(tmpl.prompt, promptData),
+      replaceVars(tmpl.instructions, promptData),
+      {
+        model: settings.model,
+        maxTokens: settings.maxTokens,
+        temperature: settings.temperature,
+        customUrl: settings.customUrl,
+      }
+    );
+
+    await writeComposeBody(message.tabId, details.isPlainText, insertComposeResponse(details, completion.text));
+    sendResponse({ success: true });
+  } catch (error) {
+    sendResponse({ error: error.message });
+  }
+}
+
+/**
+ * Adjusts the tone of the draft in the given compose window (popup action).
+ * The AI response replaces the ##@@## schematic marker if present, otherwise
+ * it is prepended to the body.
+ * @param {*} message message received from the popup
+ * @param {*} sendResponse function to send the response
+ */
+async function handleComposeTone(message, sendResponse) {
+  try {
+    const settings = await getSettings();
+    if (!settings.apiKey) {
+      sendResponse({ error: 'API key not configured' });
+      return;
+    }
+    const details = await fetchComposeDetails(message.tabId);
+    if (!details.body.trim()) {
+      sendResponse({ error: 'No content to adjust' });
+      return;
+    }
+
+    const tmpl = await loadPrompt('ResponseGeneration');
+    const promptData = buildPromptData(
+      {
+        email: { from: 'me', to: details.to, subject: details.subject, body: details.body },
+        intent: 'Adjust the tone to be more professional and appropriate for business communication',
+        language: message.language,
+      },
+      settings
+    );
+    const adjusted = await aiService.callAI(
+      settings.aiProvider,
+      settings.apiKey,
+      replaceVars(tmpl.prompt, promptData),
+      replaceVars(tmpl.instructions, promptData),
+      {
+        model: settings.model,
+        maxTokens: settings.maxTokens,
+        temperature: settings.temperature,
+        customUrl: settings.customUrl,
+      }
+    );
+
+    await writeComposeBody(message.tabId, details.isPlainText, insertComposeResponse(details, adjusted.text));
+    sendResponse({ success: true });
   } catch (error) {
     sendResponse({ error: error.message });
   }
@@ -976,16 +1221,6 @@ if (typeof browser !== 'undefined' && browser.compose) {
 
     return { cancel: false };
   });
-
-  // Register the compose script
-  try {
-    messenger.composeScripts.register({
-      js: [{ file: 'content-compose.js' }],
-      css: [{ file: 'content-compose.css' }],
-    });
-  } catch (error) {
-    console.error('Error registering the message display script:', error);
-  }
 }
 
 console.log('Thunderbird AI Assistant background script loaded ');

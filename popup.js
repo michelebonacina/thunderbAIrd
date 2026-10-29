@@ -155,9 +155,10 @@ class ComposePopup {
         return;
       }
 
-      // Send message to content script
-      const response = await browser.tabs.sendMessage(tabs[0].id, {
-        action: 'analyzeDraft',
+      // Let the background script resolve the compose window and run the analysis
+      const response = await browser.runtime.sendMessage({
+        action: 'composeAnalyze',
+        tabId: tabs[0].id,
         language: this.language,
       });
 
@@ -166,7 +167,8 @@ class ComposePopup {
       } else {
         this.showStatus('Analysis complete', 'success');
         if (response && response.analysis) {
-          this.showAnalysis(response.analysis);
+          const analysisData = typeof response.analysis === 'string' ? JSON.parse(response.analysis) : response.analysis;
+          this.showAnalysis(analysisData);
         }
       }
     } catch (error) {
@@ -235,8 +237,9 @@ class ComposePopup {
         return;
       }
 
-      const response = await browser.tabs.sendMessage(tabs[0].id, {
-        action: 'completeEmail',
+      const response = await browser.runtime.sendMessage({
+        action: 'composeComplete',
+        tabId: tabs[0].id,
         language: this.language,
       });
 
@@ -260,8 +263,9 @@ class ComposePopup {
         return;
       }
 
-      const response = await browser.tabs.sendMessage(tabs[0].id, {
-        action: 'improveWriting',
+      const response = await browser.runtime.sendMessage({
+        action: 'composeImprove',
+        tabId: tabs[0].id,
         language: this.language,
       });
 
@@ -285,8 +289,9 @@ class ComposePopup {
         return;
       }
 
-      const response = await browser.tabs.sendMessage(tabs[0].id, {
-        action: 'adjustTone',
+      const response = await browser.runtime.sendMessage({
+        action: 'composeTone',
+        tabId: tabs[0].id,
         language: this.language,
       });
 

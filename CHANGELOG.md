@@ -41,6 +41,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Fix compose actions (analyze, complete, improve, tone) failing in reply windows with "Receiving end does not exist" by routing them through the background script and the compose API instead of compose script messaging
 - Reset custom URL when switching AI providers
 - Keep message info consistent with stored analysis
 - Prevent auto-clear of loading status messages
