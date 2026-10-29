@@ -1,0 +1,7 @@
+# Normalize text files: store LF in the repo, check out LF on every platform
+* text=auto eol=lf
+
+# Never convert binary assets
+*.png binary
+*.ico binary
+*.xpi binary
